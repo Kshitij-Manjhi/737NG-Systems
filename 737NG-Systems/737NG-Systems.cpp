@@ -14,6 +14,9 @@
 
 #include "SimConnect.h"
 
+#define SEC 1000
+int cnt = 0;
+
 int     quit = 0;
 HANDLE  hSimConnect = NULL;
 
@@ -66,30 +69,6 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
         break;
     }
 
-    case SIMCONNECT_RECV_ID_SIMOBJECT_DATA_BYTYPE:
-    {
-        //printf("\nSIMCONNECT_RECV_ID_SIMOBJECT_DATA_BYTYPE\n");
-        SIMCONNECT_RECV_SIMOBJECT_DATA_BYTYPE* pObjData = (SIMCONNECT_RECV_SIMOBJECT_DATA_BYTYPE*)pData;
-
-        switch (pObjData->dwRequestID)
-        {
-        case REQUEST_1:
-        {
-            DWORD ObjectID = pObjData->dwObjectID;
-            Struct1* pS = (Struct1*)&pObjData->dwData;
-            if (SUCCEEDED(StringCbLengthA(&pS->title[0], sizeof(pS->title), NULL))) // security check
-            {
-                printf("\rObjectID=%d  Title=\"%s\" Radio Height=%.2f Decisioni Height=%.2f", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->DECISION_HEIGHT);
-            }
-            break;
-        }
-
-        default:
-            break;
-        }
-        break;
-    }
-
     case SIMCONNECT_RECV_ID_SIMOBJECT_DATA:
     {
         //printf("\nSIMCONNECT_RECV_ID_SIMOBJECT_DATA\n");
@@ -116,13 +95,13 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
     case SIMCONNECT_RECV_ID_QUIT:
     {
-        //printf("\nSIMCONNECT_RECV_ID_QUIT");
+        printf("\nSIMCONNECT_RECV_ID_QUIT");
         quit = 1;
         break;
     }
 
     default:
-        printf("\nReceived:%d", pData->dwID);
+        printf("\nReceived:%d\n", pData->dwID);
         break;
     }
 }
@@ -131,37 +110,55 @@ void testDataRequest()
 {
     HRESULT hr;
 
-    printf("\nConnecting to Flight Simulator...");
+    printf("\nConnecting to Flight Simulator...\n");
 
-    if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
-    {
-        printf("\nConnected to Flight Simulator!");
-
-        // Set up the data definition, but do not yet do anything with it
-        hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Title", NULL, SIMCONNECT_DATATYPE_STRING256);
-        hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Radio Height", "Feet");
-        hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Decision Height", "Feet");
-
-        // Request an event when the simulation starts
-        hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_START, "SimStart");
-        hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STOP, "SimStop");
-
-        while (0 == quit)
+    while (TRUE) {
+        if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
         {
-            SimConnect_CallDispatch(hSimConnect, MyDispatchProcRD, NULL);
-            Sleep(1);
+            printf("\nConnected to Flight Simulator!");
+
+            // Set up the data definition, but do not yet do anything with it
+            hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Title", NULL, SIMCONNECT_DATATYPE_STRING256);
+            hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Radio Height", "Feet");
+            hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Decision Height", "Feet");
+
+            // Request an event when the simulation starts
+            hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_START, "SimStart");
+            hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STOP, "SimStop");
+
+            while (0 == quit)
+            {
+                SimConnect_CallDispatch(hSimConnect, MyDispatchProcRD, NULL);
+                Sleep(1);
+            }
+        }
+        else if (1 == quit) 
+        {
+            break;
+        }
+        else
+        {
+            cnt++;
+            printf("\rAttempting to Connect to Flight Simulator......(x%d)", cnt);
+            Sleep(SEC);
         }
     }
+
+    
 
     printf("\nTerminating SimConnect...");
 
     hr = SimConnect_Close(hSimConnect);
 
-    printf("\nSimConnect Terminated...");
+    printf("\nSimConnect Terminated...\n");
 }
 
 int __cdecl _tmain(int argc, _TCHAR* argv[])
 {
+
+    printf("=================================\n");
+    printf("          737NG-Systems          \n");
+    printf("=================================\n");
 
     testDataRequest();
 
