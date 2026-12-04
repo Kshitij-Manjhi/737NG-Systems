@@ -24,7 +24,7 @@ struct Struct1
 {
     char title[256];
     double RADIO_HEIGHT;
-    double DECISION_HEIGHT;
+    int DECISION_HEIGHT;
 };
 
 static enum EVENT_ID {
@@ -84,7 +84,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
             if (SUCCEEDED(StringCbLengthA(&pS->title[0], sizeof(pS->title), NULL))) // security check
             {
-                printf("\rObjectID=%d  Title=\"%s\" Radio Height=%.2f Decision Height=%.2f", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->DECISION_HEIGHT);
+                printf("\rObjectID=%d  Title=\"%s\" Radio Height=%.2f ft Decision Height=%d ft", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->DECISION_HEIGHT);
             }
 
             break;
