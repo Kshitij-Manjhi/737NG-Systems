@@ -1,0 +1,8 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Win32" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="737NG-Systems/737NG-Systems.vcxproj" Id="c869c11c-4820-443a-b8cc-e4e90a645c61" />
+</Solution>
