@@ -11,20 +11,32 @@
 #include <tchar.h>
 #include <stdio.h>
 #include <strsafe.h>
+#include <iostream>
+#include <string>
+#include <conio.h>
 
 #include "SimConnect.h"
+
+#include <mmsystem.h>
+#pragma comment(lib, "winmm.lib")
 
 #define SEC 1000
 int cnt = 0;
 
-int     quit = 0;
+double radioHight = 0;
+double decisionHeight = 0;
+
+bool minimumsCallout = true;
+bool approachingMinimumCallout = true;
+
+int quit = 0;
 HANDLE  hSimConnect = NULL;
 
 struct Struct1
 {
     char title[256];
     double RADIO_HEIGHT;
-    int DECISION_HEIGHT;
+    double DECISION_HEIGHT;
 };
 
 static enum EVENT_ID {
@@ -39,6 +51,49 @@ static enum DATA_DEFINE_ID {
 static enum DATA_REQUEST_ID {
     REQUEST_1,
 };
+
+void PlayCallout(const wchar_t* filename)
+{
+    DWORD attributes = GetFileAttributesW(filename);
+
+    if (attributes == INVALID_FILE_ATTRIBUTES ||
+        (attributes & FILE_ATTRIBUTE_DIRECTORY))
+    {
+        wprintf(L"\nFile not found: %ls\n", filename);
+        return;
+    }
+
+    BOOL result = PlaySoundW(
+        filename,
+        NULL,
+        SND_FILENAME | SND_ASYNC | SND_NODEFAULT
+    );
+
+    //wprintf(L"\nFile found: %ls\n", filename);
+    printf("\nPlaySound result: %d\n", result);
+}
+
+void gpws()
+{
+    if (radioHight < decisionHeight && !minimumsCallout)
+    {
+        PlayCallout(TEXT("C:\\Users\\Kshitij\\Videos\\Edited Video\\Audio Creation\\Minimums.wav"));
+        minimumsCallout = true;
+    }
+    if (radioHight < decisionHeight + 100 && !approachingMinimumCallout)
+    {
+        PlayCallout(TEXT("C:\\Users\\Kshitij\\Videos\\Edited Video\\Audio Creation\\Approaching Minimums.wav"));
+        approachingMinimumCallout = true;
+    }
+    if (radioHight > decisionHeight + 150)
+    {
+        minimumsCallout = false;
+    }
+    if (radioHight > decisionHeight + 100 + 150)
+    {
+        approachingMinimumCallout = false;
+    }
+}
 
 void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pContext)
 {
@@ -59,7 +114,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
             //printf("\nEVENT_SIM_START");
             // Now the sim is running, request information on the user aircraft
-            hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SECOND);
+            hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_VISUAL_FRAME);
 
             break;
 
@@ -84,7 +139,10 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
             if (SUCCEEDED(StringCbLengthA(&pS->title[0], sizeof(pS->title), NULL))) // security check
             {
-                printf("\rObjectID=%d  Title=\"%s\" Radio Height=%.2f ft Decision Height=%d ft", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->DECISION_HEIGHT);
+                printf("\rObjectID=%d  Title=\"%s\" Radio Height=%.2f ft Decision Height=%.2f ft  ", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->DECISION_HEIGHT);
+                decisionHeight = pS->DECISION_HEIGHT;
+                radioHight = pS->RADIO_HEIGHT;
+                gpws();
             }
 
             break;
@@ -113,7 +171,25 @@ void testDataRequest()
     printf("\nConnecting to Flight Simulator...\n");
 
     while (TRUE) {
-        if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
+
+        if (_kbhit())
+        {
+            int key = _getch();
+
+            if (key == '\r')  // Enter key
+            {
+                cnt = 0;
+                printf("\nConnection cancelled by user.\n");
+                break;
+            }
+        }
+
+        else if (1 == quit)
+        {
+            break;
+        }
+
+        else if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
         {
             printf("\nConnected to Flight Simulator!");
 
@@ -132,10 +208,7 @@ void testDataRequest()
                 Sleep(1);
             }
         }
-        else if (1 == quit) 
-        {
-            break;
-        }
+        
         else
         {
             cnt++;
@@ -153,14 +226,55 @@ void testDataRequest()
     printf("\nSimConnect Terminated...\n");
 }
 
+/*void PlayCallout(CONST wchar_t* filename)
+{
+    PlaySound(
+        filename,
+        NULL,
+        SND_FILENAME | SND_SYNC
+    );
+}*/
+
 int __cdecl _tmain(int argc, _TCHAR* argv[])
 {
+    
 
+    int options;
     printf("=================================\n");
     printf("          737NG-Systems          \n");
     printf("=================================\n");
 
-    testDataRequest();
+    printf("1. Start 737-Systems\n");
+    printf("2. 737-Systems **Test**\n");
+    printf("0. Exit");
 
-    return 0;
+    while (TRUE)
+    {
+        printf("\nEnter option: ");
+        std::cin >> options;
+        switch (options)
+        {
+        case 1:
+        {
+            testDataRequest();
+            break;
+        }
+        case 2:
+        {
+            PlayCallout(TEXT("C:\\Users\\Kshitij\\Videos\\Edited Video\\Audio Creation\\Approaching Minimums.wav"));
+            Sleep(2 * SEC);
+            PlayCallout(TEXT("C:\\Users\\Kshitij\\Videos\\Edited Video\\Audio Creation\\Minimums.wav"));
+            Sleep(2 * SEC);
+            break;
+        }
+        case 0:
+            printf("Exiting...\n");
+            return 0;
+            break;
+        default:
+            printf("\nInvalid Input");
+        }
+        
+    };
+    return 1;
 }
