@@ -145,6 +145,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="737NG-Systems.cpp" />
+    <ClCompile Include="AudioManager.cpp" />
+    <ClCompile Include="GPWS.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AircraftData.h" />
+    <ClInclude Include="AudioManager.h" />
+    <ClInclude Include="GPWS.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="config.ini" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
