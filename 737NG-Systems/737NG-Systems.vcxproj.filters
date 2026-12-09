@@ -19,9 +19,6 @@
     <Filter Include="GPWS">
       <UniqueIdentifier>{d68081b0-16ae-4854-963f-f63d9499f64e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Common">
-      <UniqueIdentifier>{bf56b23c-d9be-417b-942b-fe7257578036}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="737NG-Systems.cpp">
@@ -40,9 +37,6 @@
     </ClInclude>
     <ClInclude Include="GPWS.h">
       <Filter>GPWS</Filter>
-    </ClInclude>
-    <ClInclude Include="AircraftData.h">
-      <Filter>Common</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
