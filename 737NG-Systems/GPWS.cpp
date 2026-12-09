@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <iostream>
 
+#define SEC 1000
 
 bool minimumsCallout = true;
 bool approachingMinimumCallout = true;
@@ -32,19 +33,23 @@ void GPWS_Init()
 
 void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHeight)
 {
-    // Your existing GPWS logic goes here
-    if (indicatedAltitude < decisionHeight && !minimumsCallout)
+    // Callout Trigger when below their threshold
+    if ((indicatedAltitude < decisionHeight || radioHeight < decisionHeight) && !minimumsCallout)
     {
         PlayConfiguredCallout(L"Minimums");
         printf("\nMinimums\n");
         minimumsCallout = true;
+        Sleep(1.3 * SEC);
+        Sleep(400);
     }
 
-    if (indicatedAltitude < decisionHeight + decisionHeightReset && !approachingMinimumCallout)
+    if ((indicatedAltitude < decisionHeight + decisionHeightReset || radioHeight < decisionHeight + decisionHeightReset) && !approachingMinimumCallout)
     {
         PlayConfiguredCallout(L"ApproachingMinimums");
         printf("\nApproaching Minimums\n");
         approachingMinimumCallout = true;
+        Sleep(1.8 * SEC);
+        Sleep(400);
     }
 
     if (radioHeight < 2500 && !twentyFiveHundred)
@@ -133,12 +138,12 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
 
     // Reset callout flags when climbing above their thresholds
 
-    if (indicatedAltitude > decisionHeight + resetValue)
+    if (indicatedAltitude > decisionHeight + resetValue && radioHeight > decisionHeight + resetValue)
     {
         minimumsCallout = false;
     }
 
-    if (indicatedAltitude > decisionHeight + decisionHeightReset + resetValue)
+    if (indicatedAltitude > decisionHeight + decisionHeightReset + resetValue && radioHeight > decisionHeight + decisionHeightReset + resetValue)
     {
         approachingMinimumCallout = false;
     }

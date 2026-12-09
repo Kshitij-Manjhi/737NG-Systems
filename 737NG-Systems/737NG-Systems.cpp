@@ -138,6 +138,8 @@ void testDataRequest()
         {
             char key = _getch();
             printf("\nInterrupted by user!\n");
+            hr = SimConnect_Close(hSimConnect);
+            printf("Terminated SimConnect!\n");
             cnt = 0;
             quit = 1;
             break;
@@ -156,13 +158,15 @@ void testDataRequest()
             // Request an event when the simulation starts
             //hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_START, "SimStart");
             //hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STOP, "SimStop");
-
+            
             while (0 == quit)
             {
                 if (_kbhit())
                 {
                     char key = _getch();
                     printf("\nInterrupted by user!\n");
+                    hr = SimConnect_Close(hSimConnect);
+                    printf("Terminated SimConnect!\n");
                     cnt = 0;
                     quit = 1;
                     break;
@@ -170,6 +174,7 @@ void testDataRequest()
                 else
                 {
                     SimConnect_CallDispatch(hSimConnect, MyDispatchProcRD, NULL);
+                    Sleep(1);
                 }
             }
         }
@@ -181,10 +186,52 @@ void testDataRequest()
             Sleep(SEC);
         }
     }
+}
 
-    
-        
-    hr = SimConnect_Close(hSimConnect);
+void testSound()
+{
+    PlayConfiguredCallout(L"ApproachingMinimums");
+    printf("\nApproaching Minimums");
+    Sleep(1.8 * SEC);
+    PlayConfiguredCallout(L"Minimums");
+    printf("\nMinimums");
+    Sleep(1.3 * SEC);
+    PlayConfiguredCallout(L"TwentyFiveHundred");
+    printf("\nTwentyFiveHundred");
+    Sleep(1.4 * SEC);
+    PlayConfiguredCallout(L"OneThousand");
+    printf("\nOneThousand");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"FiveHundred");
+    printf("\nFiveHundred");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"FourHundred");
+    printf("\nFourHundred");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"ThreeHundred");
+    printf("\nThreeHundred");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"TwoHundred");
+    printf("\nTwoHundred");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"OneHundred");
+    printf("\nOneHundred");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"Fifty");
+    printf("\nFifty");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"Forty");
+    printf("\nForty");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"Thirty");
+    printf("\nThirty");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"Twenty");
+    printf("\nTwenty");
+    Sleep(SEC);
+    PlayConfiguredCallout(L"Ten");
+    printf("\nTen");
+    Sleep(SEC);
 }
 
 int __cdecl _tmain(int argc, _TCHAR* argv[])
@@ -213,10 +260,7 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
         }
         case 2:
         {
-            PlayConfiguredCallout(L"ApproachingMinimums");
-            Sleep(2 * SEC);
-            PlayConfiguredCallout(L"Minimums");
-            Sleep(2 * SEC);
+            testSound();
             break;
         }
         case 0:
