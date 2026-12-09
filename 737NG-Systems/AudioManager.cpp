@@ -26,34 +26,72 @@ void PlayCallout(const wchar_t* filename)
     //printf("\nPlaySound result: %d\n", result);
 }
 
-void GetSoundPath(const wchar_t* key, wchar_t* output, DWORD outputSize)
+void GetSoundPath(
+    const wchar_t* key,
+    wchar_t* output,
+    DWORD outputSize)
 {
-    wchar_t configPath[MAX_PATH];
+    if (output == nullptr || outputSize == 0)
+        return;
 
-    GetModuleFileNameW(NULL, configPath, MAX_PATH);
+    output[0] = L'\0';
 
-    wchar_t* lastSlash = wcsrchr(configPath, L'\\');
+    wchar_t exePath[MAX_PATH] = {};
 
-    if (lastSlash != NULL)
-    {
-        *(lastSlash + 1) = L'\0';
-    }
+    DWORD length = GetModuleFileNameW(
+        nullptr, exePath, MAX_PATH);
 
-    wcscat_s(configPath, MAX_PATH, L"config.ini");
+    if (length == 0 || length >= MAX_PATH)
+        return;
+
+    // Keep the executable's directory.
+    wchar_t* lastSlash = wcsrchr(exePath, L'\\');
+
+    if (lastSlash == nullptr)
+        return;
+
+    *(lastSlash + 1) = L'\0';
+
+    // Find config.ini beside the executable.
+    wchar_t configPath[MAX_PATH] = {};
+
+    if (wcscpy_s(configPath, MAX_PATH, exePath) != 0 ||
+        wcscat_s(configPath, MAX_PATH, L"config.ini") != 0)
+        return;
+
+    wchar_t configuredPath[MAX_PATH] = {};
 
     GetPrivateProfileStringW(
         L"Audio",
         key,
         L"",
-        output,
-        outputSize,
-        configPath
-    );
-    /*
-    wprintf(L"\nConfig file: %ls\n", configPath);
-    wprintf(L"Sound key: %ls\n", key);
-    wprintf(L"Sound path: %ls\n", output);
-    */
+        configuredPath,
+        MAX_PATH,
+        configPath);
+
+    if (configuredPath[0] == L'\0')
+        return;
+
+    // Preserve absolute drive-letter and UNC paths.
+    bool isAbsolute =
+        (configuredPath[1] == L':' &&
+            configuredPath[2] == L'\\') ||
+        (configuredPath[0] == L'\\' &&
+            configuredPath[1] == L'\\');
+
+    if (isAbsolute)
+    {
+        wcscpy_s(output, outputSize, configuredPath);
+    }
+    else
+    {
+        // Resolve relative paths beside the executable.
+        if (wcscpy_s(output, outputSize, exePath) != 0 ||
+            wcscat_s(output, outputSize, configuredPath) != 0)
+        {
+            output[0] = L'\0';
+        }
+    }
 }
 
 

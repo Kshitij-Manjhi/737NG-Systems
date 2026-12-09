@@ -37,7 +37,7 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
     if ((indicatedAltitude < decisionHeight || radioHeight < decisionHeight) && !minimumsCallout)
     {
         PlayConfiguredCallout(L"Minimums");
-        printf("\nMinimums\n");
+        //printf("\nMinimums\n");
         minimumsCallout = true;
         Sleep(1.3 * SEC);
         Sleep(400);
@@ -46,7 +46,7 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
     if ((indicatedAltitude < decisionHeight + decisionHeightReset || radioHeight < decisionHeight + decisionHeightReset) && !approachingMinimumCallout)
     {
         PlayConfiguredCallout(L"ApproachingMinimums");
-        printf("\nApproaching Minimums\n");
+        //printf("\nApproaching Minimums\n");
         approachingMinimumCallout = true;
         Sleep(1.8 * SEC);
         Sleep(400);
@@ -55,84 +55,84 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
     if (radioHeight < 2500 && !twentyFiveHundred)
     {
         PlayConfiguredCallout(L"TwentyFiveHundred");
-        printf("\nTwentyFiveHundred\n");
+        //printf("\nTwentyFiveHundred\n");
         twentyFiveHundred = true;
     }
 
     if (radioHeight < 1000 && !oneThousand)
     {
         PlayConfiguredCallout(L"OneThousand");
-        printf("\nOneThousand\n");
+        //printf("\nOneThousand\n");
         oneThousand = true;
     }
 
     if (radioHeight < 500 && !fiveHundred)
     {
         PlayConfiguredCallout(L"FiveHundred");
-        printf("\nFiveHundred\n");
+        //printf("\nFiveHundred\n");
         fiveHundred = true;
     }
 
     if (radioHeight < 400 && !fourHundred)
     {
         PlayConfiguredCallout(L"FourHundred");
-        printf("\nFourHundred\n");
+        //printf("\nFourHundred\n");
         fourHundred = true;
     }
 
     if (radioHeight < 300 && !threeHundred)
     {
         PlayConfiguredCallout(L"ThreeHundred");
-        printf("\nThreeHundred\n");
+        //printf("\nThreeHundred\n");
         threeHundred = true;
     }
 
     if (radioHeight < 200 && !twoHundred)
     {
         PlayConfiguredCallout(L"TwoHundred");
-        printf("\nTwoHundred\n");
+        //printf("\nTwoHundred\n");
         twoHundred = true;
     }
 
     if (radioHeight < 100 && !oneHundred)
     {
         PlayConfiguredCallout(L"OneHundred");
-        printf("\nOneHundred\n");
+        //printf("\nOneHundred\n");
         oneHundred = true;
     }
 
     if (radioHeight < 50 + gearHeightOffset && !fifty)
     {
         PlayConfiguredCallout(L"Fifty");
-        printf("\nFifty\n");
+        //printf("\nFifty\n");
         fifty = true;
     }
 
     if (radioHeight < 40 + gearHeightOffset && !forty)
     {
         PlayConfiguredCallout(L"Forty");
-        printf("\nForty\n");
+        //printf("\nForty\n");
         forty = true;
     }
 
     if (radioHeight < 30 + gearHeightOffset && !thirty)
     {
         PlayConfiguredCallout(L"Thirty");
-        printf("\nThirty\n");
+        //printf("\nThirty\n");
         thirty = true;
     }
 
     if (radioHeight < 20 + gearHeightOffset && !twenty)
     {
         PlayConfiguredCallout(L"Twenty");
-        printf("\nTwenty\n");
+        //printf("\nTwenty\n");
         twenty = true;
     }
 
     if (radioHeight < 10 + gearHeightOffset && !ten)
     {
         PlayConfiguredCallout(L"Ten");
-        printf("\nTen\n");
+        //printf("\nTen\n");
         ten = true;
     }
 

@@ -100,7 +100,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
             if (SUCCEEDED(StringCbLengthA(&pS->title[0], sizeof(pS->title), NULL))) // security check
             {
-                printf("\rObjectID=%d  Title=\"%s\" RH=%.2f ft IA=%.2f ft DH=%.2f ft   ", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->INDICATED_ALTITUDE, pS->DECISION_HEIGHT);
+                //printf("\rObjectID=%d  Title=\"%s\" RH=%.2f ft IA=%.2f ft DH=%.2f ft   ", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->INDICATED_ALTITUDE, pS->DECISION_HEIGHT);
                 //decisionHeight = pS->DECISION_HEIGHT;
                 //radioHight = pS->RADIO_HEIGHT;
                 GPWS_Update(pS->RADIO_HEIGHT, pS->INDICATED_ALTITUDE,pS->DECISION_HEIGHT);
@@ -137,9 +137,9 @@ void testDataRequest()
         if (_kbhit())
         {
             char key = _getch();
-            printf("\nInterrupted by user!\n");
+            printf("\nClosing Connection...\n");
             hr = SimConnect_Close(hSimConnect);
-            printf("Terminated SimConnect!\n");
+            printf("Connection Terminated...\n");
             cnt = 0;
             quit = 1;
             break;
@@ -147,7 +147,7 @@ void testDataRequest()
 
         else if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
         {
-            printf("\nConnected to Flight Simulator!\n");
+            printf("\nConnected to Flight Simulator!\n"); 
 
             // Set up the data definition, but do not yet do anything with it
             hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Title", NULL, SIMCONNECT_DATATYPE_STRING256);
@@ -159,14 +159,14 @@ void testDataRequest()
             //hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_START, "SimStart");
             //hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STOP, "SimStop");
             
-            while (0 == quit)
+            while (quit == 0)
             {
                 if (_kbhit())
                 {
                     char key = _getch();
-                    printf("\nInterrupted by user!\n");
+                    printf("\nClosing Connection...\n");
                     hr = SimConnect_Close(hSimConnect);
-                    printf("Terminated SimConnect!\n");
+                    printf("Connection Terminated...\n");
                     cnt = 0;
                     quit = 1;
                     break;
@@ -182,7 +182,7 @@ void testDataRequest()
         else
         {
             cnt++;
-            printf("\rWaiting to Connect.....(x%d)", cnt);
+            printf("\rWaiting to Connect.....(x%d) ", cnt);
             Sleep(SEC);
         }
     }
@@ -230,7 +230,7 @@ void testSound()
     printf("\nTwenty");
     Sleep(SEC);
     PlayConfiguredCallout(L"Ten");
-    printf("\nTen");
+    printf("\nTen\n");
     Sleep(SEC);
 }
 
@@ -245,7 +245,7 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
 
     printf("1. Start 737-Systems\n");
     printf("2. 737-Systems **Test**\n");
-    printf("0. Exit");
+    printf("0. Exit\n");
 
     while (TRUE)
     {
@@ -268,7 +268,7 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
             return 0;
             break;
         default:
-            printf("\nInvalid Input");
+            printf("Invalid Input\n");
         }
         
     };

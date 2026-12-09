@@ -149,7 +149,6 @@
     <ClCompile Include="GPWS.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AircraftData.h" />
     <ClInclude Include="AudioManager.h" />
     <ClInclude Include="GPWS.h" />
   </ItemGroup>
