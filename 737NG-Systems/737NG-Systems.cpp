@@ -114,7 +114,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
     case SIMCONNECT_RECV_ID_QUIT:
     {
-        printf("\nSIMCONNECT_RECV_ID_QUIT");
+        //printf("\nSIMCONNECT_RECV_ID_QUIT");
         quit = 1;
         break;
     }
@@ -171,6 +171,7 @@ void testDataRequest()
                     quit = 1;
                     break;
                 }
+                
                 else
                 {
                     SimConnect_CallDispatch(hSimConnect, MyDispatchProcRD, NULL);
@@ -182,7 +183,7 @@ void testDataRequest()
         else
         {
             cnt++;
-            printf("\rWaiting to Connect.....(x%d) ", cnt);
+            printf("\rWaiting to Connect to FSX.....(x%d) ", cnt);
             Sleep(SEC);
         }
     }
