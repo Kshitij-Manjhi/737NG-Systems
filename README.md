@@ -47,7 +47,7 @@ Start FSX before using the application if you want to receive live aircraft data
 
 ## Installation and use
 
-1. Download and extract the release ZIP to a folder of your choice.
+1. Download and extract the release ZIP to a folder of your choice. [Download 737NG-Systems](https://github.com/Kshitij-Manjhi/737NG-Systems/releases)
 2. Keep `737NG-Systems.exe`, `config.ini`, and the `Sounds` folder together as shown below.
 3. Check that the paths in `config.ini` match the sound files you have.
 4. Start FSX: Steam Edition.
