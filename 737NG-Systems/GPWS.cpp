@@ -29,6 +29,20 @@ int gearHeightOffset = 10;
 void GPWS_Init()
 {
     // Reset GPWS state here
+    minimumsCallout = true;
+    approachingMinimumCallout = true;
+    twentyFiveHundred = true;
+    oneThousand = true;
+    fiveHundred = true;
+    fourHundred = true;
+    threeHundred = true;
+    twoHundred = true;
+    oneHundred = true;
+    fifty = true;
+    forty = true;
+    thirty = true;
+    twenty = true;
+    ten = true;
 }
 
 void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHeight)

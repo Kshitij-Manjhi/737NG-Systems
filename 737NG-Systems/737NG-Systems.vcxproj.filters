@@ -30,6 +30,9 @@
     <ClCompile Include="GPWS.cpp">
       <Filter>GPWS</Filter>
     </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AudioManager.h">
@@ -37,6 +40,9 @@
     </ClInclude>
     <ClInclude Include="GPWS.h">
       <Filter>GPWS</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
