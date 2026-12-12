@@ -14,7 +14,6 @@
 #include <iostream>
 #include <string>
 #include <conio.h>
-#include <limits>
 
 #include "GPWS.h"
 #include "AudioManager.h"
@@ -70,14 +69,14 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
         switch (evt->uEventID)
         {
         case EVENT_SIM_STOP:
-            printf("\rEVENT_SIM_STOP");
+            //printf("\rEVENT_SIM_STOP");
             hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_NEVER);
             GPWS_Init();
-            printf("Press Key to Stop!");
+            printf("\rPress Key to Stop!                                                                                                    ");
             break;
 
         case EVENT_SIM_START:
-            printf("\rEVENT_SIM_START");
+            //printf("\rEVENT_SIM_START");
             // Now the sim is running, request information on the user aircraft
             hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SIM_FRAME);
 
@@ -93,6 +92,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
                 hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SIM_FRAME);
             }
             
+            break;
         
         default:
             break;
@@ -216,47 +216,62 @@ void testDataRequest()
 
 void testSound()
 {
+    printf("\n**Audio Test**\n");
+
     PlayConfiguredCallout(L"ApproachingMinimums");
-    printf("\nApproaching Minimums");
+    printf("\rApproaching Minimums");
     Sleep(1.8 * SEC);
+    
     PlayConfiguredCallout(L"Minimums");
-    printf("\nMinimums");
+    printf("\r%-22s","Minimums");
     Sleep(1.3 * SEC);
+    
     PlayConfiguredCallout(L"TwentyFiveHundred");
-    printf("\nTwentyFiveHundred");
+    printf("\r%-22s","TwentyFiveHundred");
     Sleep(1.4 * SEC);
+    
     PlayConfiguredCallout(L"OneThousand");
-    printf("\nOneThousand");
+    printf("\r%-22s","OneThousand");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"FiveHundred");
-    printf("\nFiveHundred");
+    printf("\r%-22s","FiveHundred");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"FourHundred");
-    printf("\nFourHundred");
+    printf("\r%-22s","FourHundred");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"ThreeHundred");
-    printf("\nThreeHundred");
+    printf("\r%-22s","ThreeHundred");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"TwoHundred");
-    printf("\nTwoHundred");
+    printf("\r%-22s","TwoHundred");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"OneHundred");
-    printf("\nOneHundred");
+    printf("\r%-22s","OneHundred");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"Fifty");
-    printf("\nFifty");
+    printf("\r%-22s","Fifty");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"Forty");
-    printf("\nForty");
+    printf("\r%-22s","Forty");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"Thirty");
-    printf("\nThirty");
+    printf("\r%-22s","Thirty");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"Twenty");
-    printf("\nTwenty");
+    printf("\r%-22s","Twenty");
     Sleep(SEC);
+    
     PlayConfiguredCallout(L"Ten");
-    printf("\nTen\n");
+    printf("\r%-22s\n","Ten");
     Sleep(SEC);
 }
 
@@ -266,11 +281,11 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
     printf("=================================\n");
     printf("          737NG-Systems          \n");
     printf("=================================\n");
-
+    printf("\n");
     printf("1. Start 737-Systems\n");
     printf("2. 737-Systems **Test**\n");
     printf("0. Exit\n");
-
+    printf("---------------------------------\n");
     while (TRUE)
     {
         printf("\nEnter option: ");
