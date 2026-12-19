@@ -1,12 +1,15 @@
 #include "GPWS.h"
 #include "AudioManager.h"
-#include "AircraftData.h"
+//#include "AircraftData.h"
 
 #include <windows.h>
 #include <iostream>
 
 #define SEC 1000
 
+// true = triggered
+// false = not triggere
+// keeping it true initially because i don't want to trigger it on ground XD
 bool minimumsCallout = true;
 bool approachingMinimumCallout = true;
 bool twentyFiveHundred = true;
@@ -23,9 +26,10 @@ bool twenty = true;
 bool ten = true;
 
 int decisionHeightReset = 100;
-int resetValue = 150;
+int resetValue = 100;
 int gearHeightOffset = 10;
 
+// setting all valutes to true
 void GPWS_Init()
 {
     // Reset GPWS state here
@@ -45,6 +49,27 @@ void GPWS_Init()
     ten = true;
 }
 
+// Cleaning up the code
+// calling and reseting
+
+void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight, bool &calloutTriggerd, const wchar_t* calloutName){
+    
+    // Trigger when below the altitude
+    if (radioHeight < triggerHeight && !calloutTriggerd)
+    {
+        PlayConfiguredCallout(calloutName);
+        calloutTriggerd = true;
+    }
+
+    // reset the callout trigger above altitude
+    if (radioHeight > triggerHeight + resetHeight)
+    {
+        calloutTriggerd = false;
+    }
+}
+
+// updating gpws and calling at the same time
+// might need to change the logic again
 void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHeight)
 {
     // Callout Trigger when below their threshold
@@ -66,6 +91,22 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
         Sleep(400);
     }
 
+    UpdateCallout(radioHeight, 2500, resetValue, twentyFiveHundred, L"TwentyFiveHundred");
+    UpdateCallout(radioHeight, 1000, resetValue, oneThousand      , L"OneThousand");
+    UpdateCallout(radioHeight,  500, resetValue, fiveHundred      , L"FiveHundred");
+    UpdateCallout(radioHeight,  400, resetValue, fourHundred      , L"FourHundred");
+    UpdateCallout(radioHeight,  300, resetValue, threeHundred     , L"ThreeHundred");
+    UpdateCallout(radioHeight,  200, resetValue, twoHundred       , L"TwoHundred");
+    UpdateCallout(radioHeight,  100, resetValue, oneHundred       , L"OneHundred");
+
+    // Gear Height Offset cause the plane sits around 9.6ft soo...
+    // when 10 callout triggers plane already slammed on ground XD
+    UpdateCallout(radioHeight,   50 + gearHeightOffset, resetValue, fifty , L"Fifty");
+    UpdateCallout(radioHeight,   40 + gearHeightOffset, resetValue, forty , L"Forty");
+    UpdateCallout(radioHeight,   30 + gearHeightOffset, resetValue, thirty, L"Thirty");
+    UpdateCallout(radioHeight,   20 + gearHeightOffset, resetValue, twenty, L"Twenty");
+    UpdateCallout(radioHeight,   10 + gearHeightOffset, resetValue, ten   , L"Ten");
+    /*
     if (radioHeight < 2500 && !twentyFiveHundred)
     {
         PlayConfiguredCallout(L"TwentyFiveHundred");
@@ -79,7 +120,7 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
         //printf("\nOneThousand\n");
         oneThousand = true;
     }
-
+    
     if (radioHeight < 500 && !fiveHundred)
     {
         PlayConfiguredCallout(L"FiveHundred");
@@ -149,7 +190,7 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
         //printf("\nTen\n");
         ten = true;
     }
-
+    */
     // Reset callout flags when climbing above their thresholds
 
     if (indicatedAltitude > decisionHeight + resetValue && radioHeight > decisionHeight + resetValue)
@@ -161,7 +202,7 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
     {
         approachingMinimumCallout = false;
     }
-
+    /*
     if (radioHeight > 2500 + resetValue)
     {
         twentyFiveHundred = false;
@@ -221,8 +262,10 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
     {
         ten = false;
     }
+    */
 }
 
+// what should i use this thing for???
 void GPWS_Shutdown()
 {
     // Clean up GPWS state if needed

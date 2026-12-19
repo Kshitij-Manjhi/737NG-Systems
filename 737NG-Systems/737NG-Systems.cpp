@@ -3,8 +3,8 @@
 //  737NG-Systems
 //  
 //	Description:
-//				Currently requests Radio Height and Decision Height of 
-//				aircraft
+//				Currently requests Radio Height, indicated Altitide and  
+//				Decision Height of aircraft
 //------------------------------------------------------------------------------
 
 #include <windows.h>
@@ -29,6 +29,7 @@ int cnt = 0;
 int quit = 0;
 HANDLE  hSimConnect = NULL;
 
+// data needed from the sim
 struct Struct1
 {
     char title[256];
@@ -37,20 +38,32 @@ struct Struct1
     double DECISION_HEIGHT;
 };
 
+// event needed from the sim
 static enum EVENT_ID {
     EVENT_SIM_START,
     EVENT_SIM_STOP,
     EVENT_SIM_PAUSE,
 };
 
+// data id
 static enum DATA_DEFINE_ID {
     DEFINITION_1,
 };
 
+// request id
 static enum DATA_REQUEST_ID {
     REQUEST_1,
 };
 
+
+// Call back function
+// currently contains:
+// SIMCONNECT_RECV_ID_OPEN
+// SIMCONNECT_RECV_ID_OPEN with connected message 
+//      EVENT_SIM_STOP shows press key message and pauses the request, 
+//      EVENT_SIM_START resumes the request, EVENT_SIM_PAUSE pauses/resuems the request
+// SIMCONNECT_RECV_ID_SIMOBJECT_DATA to process the data and call GPWS_Update()
+// SIMCONNECT_RECV_ID_QUIT to close the connection
 void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pContext)
 {
     HRESULT hr;
@@ -139,6 +152,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
     }
 }
 
+// tries to connect to Sim and requests the data
 void testDataRequest()
 {
     HRESULT hr;
@@ -214,67 +228,63 @@ void testDataRequest()
     }
 }
 
+
+// this is for testing all the sound
+// have to add key press termination
+// add audio test pass or fail ;)
 void testSound()
 {
     printf("\n**Audio Test**\n");
 
-    PlayConfiguredCallout(L"ApproachingMinimums");
-    printf("\rApproaching Minimums");
-    Sleep(1.8 * SEC);
-    
-    PlayConfiguredCallout(L"Minimums");
-    printf("\r%-22s","Minimums");
-    Sleep(1.3 * SEC);
-    
-    PlayConfiguredCallout(L"TwentyFiveHundred");
-    printf("\r%-22s","TwentyFiveHundred");
-    Sleep(1.4 * SEC);
-    
-    PlayConfiguredCallout(L"OneThousand");
-    printf("\r%-22s","OneThousand");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"FiveHundred");
-    printf("\r%-22s","FiveHundred");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"FourHundred");
-    printf("\r%-22s","FourHundred");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"ThreeHundred");
-    printf("\r%-22s","ThreeHundred");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"TwoHundred");
-    printf("\r%-22s","TwoHundred");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"OneHundred");
-    printf("\r%-22s","OneHundred");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"Fifty");
-    printf("\r%-22s","Fifty");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"Forty");
-    printf("\r%-22s","Forty");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"Thirty");
-    printf("\r%-22s","Thirty");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"Twenty");
-    printf("\r%-22s","Twenty");
-    Sleep(SEC);
-    
-    PlayConfiguredCallout(L"Ten");
-    printf("\r%-22s\n","Ten");
-    Sleep(SEC);
+    int passed = 0;
+    int failed = 0;
+
+    // wow ok learnt new thing using auto and lambda function
+    auto testOneSound = [&](const wchar_t* key,
+                            const char* displayName,
+                            DWORD delay)
+    {
+        SoundPathResult result = PlayConfiguredCallout(key);
+
+        if (result == SoundPathResult::Success)
+        {
+            printf("\r[OK] %-22s", displayName);
+            passed++;
+        }
+        else
+        {
+            printf("\r[FAIL] %-22s", displayName);
+            failed++;
+
+            wprintf(L"\n       Reason: %ls\n",
+                    GetSoundPathResultMessage(result));
+        }
+
+        Sleep(delay);
+    };
+
+    testOneSound(L"ApproachingMinimums", "Approaching Minimums", 1800);
+    testOneSound(L"Minimums",            "Minimums",             1300);
+    testOneSound(L"TwentyFiveHundred",   "TwentyFiveHundred",    1400);
+    testOneSound(L"OneThousand",         "OneThousand",          SEC);
+    testOneSound(L"FiveHundred",         "FiveHundred",          SEC);
+    testOneSound(L"FourHundred",         "FourHundred",          SEC);
+    testOneSound(L"ThreeHundred",        "ThreeHundred",         SEC);
+    testOneSound(L"TwoHundred",          "TwoHundred",           SEC);
+    testOneSound(L"OneHundred",          "OneHundred",           SEC);
+    testOneSound(L"Fifty",               "Fifty",                SEC);
+    testOneSound(L"Forty",               "Forty",                SEC);
+    testOneSound(L"Thirty",              "Thirty",               SEC);
+    testOneSound(L"Twenty",              "Twenty",               SEC);
+    testOneSound(L"Ten",                 "Ten",                  SEC);
+
+    printf("\n\n========== Test Summary ==========\n");
+    printf("Passed: %d\n", passed);
+    printf("Failed: %d\n", failed);
+    printf("==================================\n");
 }
 
+// main code to display the options and all
 int __cdecl _tmain(int argc, _TCHAR* argv[])
 {
     std::string options;
