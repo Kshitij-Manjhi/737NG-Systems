@@ -23,6 +23,8 @@
 #include <mmsystem.h>
 #pragma comment(lib, "winmm.lib")
 
+#include "miniaudio.h"
+
 #define SEC 1000
 int cnt = 0;
 
@@ -229,6 +231,14 @@ void testDataRequest()
 }
 
 
+void testOneSound(const char* filename, const char* display, int delay)
+{
+    PlayCallout(filename);
+    std::cout << "\r\033[2K" << display;
+    Sleep(delay);
+    
+}
+
 // this is for testing all the sound
 // have to add key press termination
 // add audio test pass or fail ;)
@@ -236,56 +246,25 @@ void testSound()
 {
     printf("\n**Audio Test**\n");
 
-    int passed = 0;
-    int failed = 0;
+    testOneSound("ApproachingMinimums", "Approaching Minimums", 1800);
+    testOneSound("Minimums",            "Minimums",             1300);
+    testOneSound("TwentyFiveHundred",   "Twenty Five Hundred",  1400);
+    testOneSound("OneThousand",         "One Thousand",         SEC);
+    testOneSound("FiveHundred",         "Five Hundred",         SEC);
+    testOneSound("FourHundred",         "Four Hundred",         SEC);
+    testOneSound("ThreeHundred",        "Three Hundred",        SEC);
+    testOneSound("TwoHundred",          "Two Hundred",          SEC);
+    testOneSound("OneHundred",          "One Hundred",          SEC);
+    testOneSound("Fifty",               "Fifty",                SEC);
+    testOneSound("Forty",               "Forty",                SEC);
+    testOneSound("Thirty",              "Thirty",               SEC);
+    testOneSound("Twenty",              "Twenty",               SEC);
+    testOneSound("Ten",                 "Ten",                  SEC);
 
-    // wow ok learnt new thing using auto and lambda function
-    auto testOneSound = [&](const wchar_t* key,
-                            const char* displayName,
-                            DWORD delay)
-    {
-        SoundPathResult result = PlayConfiguredCallout(key);
-
-        if (result == SoundPathResult::Success)
-        {
-            printf("\r[OK] %-22s", displayName);
-            passed++;
-        }
-        else
-        {
-            printf("\r[FAIL] %-22s", displayName);
-            failed++;
-
-            wprintf(L"\n       Reason: %ls\n",
-                    GetSoundPathResultMessage(result));
-        }
-
-        Sleep(delay);
-    };
-
-    testOneSound(L"ApproachingMinimums", "Approaching Minimums", 1800);
-    testOneSound(L"Minimums",            "Minimums",             1300);
-    testOneSound(L"TwentyFiveHundred",   "TwentyFiveHundred",    1400);
-    testOneSound(L"OneThousand",         "OneThousand",          SEC);
-    testOneSound(L"FiveHundred",         "FiveHundred",          SEC);
-    testOneSound(L"FourHundred",         "FourHundred",          SEC);
-    testOneSound(L"ThreeHundred",        "ThreeHundred",         SEC);
-    testOneSound(L"TwoHundred",          "TwoHundred",           SEC);
-    testOneSound(L"OneHundred",          "OneHundred",           SEC);
-    testOneSound(L"Fifty",               "Fifty",                SEC);
-    testOneSound(L"Forty",               "Forty",                SEC);
-    testOneSound(L"Thirty",              "Thirty",               SEC);
-    testOneSound(L"Twenty",              "Twenty",               SEC);
-    testOneSound(L"Ten",                 "Ten",                  SEC);
-
-    printf("\n\n========== Test Summary ==========\n");
-    printf("Passed: %d\n", passed);
-    printf("Failed: %d\n", failed);
-    printf("==================================\n");
 }
 
 // main code to display the options and all
-int __cdecl _tmain(int argc, _TCHAR* argv[])
+int main ()
 {
     std::string options;
     printf("=================================\n");
@@ -296,6 +275,14 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
     printf("2. 737-Systems **Test**\n");
     printf("0. Exit\n");
     printf("---------------------------------\n");
+
+    if (AudioManager_Init() != MA_SUCCESS) {
+        //std::cout << "AudioManager Initialisation Failed with code: %d" << AudioManager_Init();
+        return 1;
+    }
+
+    //std::cout << "AudioManager Initialised";
+
     while (TRUE)
     {
         printf("\nEnter option: ");
@@ -311,10 +298,22 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
             testSound();
         }
 
+        else if (options == "3")
+        {
+            printf("**miniaudio Test**\n");
+            PlayCallout("ApproachingMinimums");
+        }
+
+        else if (options == "4")
+        {
+            printf("**GetFilePath Test**\n");
+            std::cout << GetFilePath("Sounds") << "\n";
+        }
+
         else if (options == "0")
         {
             printf("Exiting...\n");
-            return 0;
+            break;
         }
 
         else
@@ -322,5 +321,10 @@ int __cdecl _tmain(int argc, _TCHAR* argv[])
             printf("Invalid Input\n");
         }
     };
-    return 1;
+
+    if (AudioManager_Shutdown() == MA_SUCCESS) {
+        //std::cout << "AudioManager_Shutdown...";
+    }
+
+    return 0;
 }

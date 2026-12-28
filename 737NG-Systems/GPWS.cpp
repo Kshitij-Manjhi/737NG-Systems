@@ -1,11 +1,26 @@
 #include "GPWS.h"
 #include "AudioManager.h"
-//#include "AircraftData.h"
 
 #include <windows.h>
 #include <iostream>
 
+#include <climits>
+
 #define SEC 1000
+
+enum class AlertLevel
+{
+    Warning,
+    Caution,
+    Information
+};
+
+struct Callout
+{
+    const char* name;
+    int priority;
+    AlertLevel alertLevel;
+};
 
 // true = triggered
 // false = not triggere
@@ -25,9 +40,11 @@ bool thirty = true;
 bool twenty = true;
 bool ten = true;
 
-int decisionHeightReset = 100;
-int resetValue = 100;
+int dHCalloutAltitude = 80;
+int resetValue = 300;
 int gearHeightOffset = 10;
+
+int currentPriority = INT_MAX;
 
 // setting all valutes to true
 void GPWS_Init()
@@ -52,13 +69,17 @@ void GPWS_Init()
 // Cleaning up the code
 // calling and reseting
 
-void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight, bool &calloutTriggerd, const wchar_t* calloutName){
+void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight, bool &calloutTriggerd, const char* calloutName, int priority){
     
     // Trigger when below the altitude
-    if (radioHeight < triggerHeight && !calloutTriggerd)
+    if (radioHeight < triggerHeight && !calloutTriggerd && currentPriority >= priority)
     {
-        PlayConfiguredCallout(calloutName);
+        currentPriority = priority;
+        std::cout << "\ncurrentPriority: " << currentPriority << "\n";
+        PlayCallout(calloutName);
         calloutTriggerd = true;
+        currentPriority = INT_MAX;
+        std::cout << "currentPriority: "<<currentPriority << "\n";
     }
 
     // reset the callout trigger above altitude
@@ -73,126 +94,129 @@ void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight
 void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHeight)
 {
     // Callout Trigger when below their threshold
+    /*
     if ((indicatedAltitude < decisionHeight || radioHeight < decisionHeight) && !minimumsCallout)
     {
-        PlayConfiguredCallout(L"Minimums");
+        PlayCallout("Minimums");
         //printf("\nMinimums\n");
         minimumsCallout = true;
-        Sleep(1.3 * SEC);
-        Sleep(400);
+        //Sleep(1.3 * SEC);
+        //Sleep(400);
     }
-
     if ((indicatedAltitude < decisionHeight + decisionHeightReset || radioHeight < decisionHeight + decisionHeightReset) && !approachingMinimumCallout)
     {
-        PlayConfiguredCallout(L"ApproachingMinimums");
+        PlayCallout("ApproachingMinimums");
         //printf("\nApproaching Minimums\n");
         approachingMinimumCallout = true;
-        Sleep(1.8 * SEC);
-        Sleep(400);
-    }
+        //Sleep(1.8 * SEC);
+        //Sleep(400);
+    }*/
 
-    UpdateCallout(radioHeight, 2500, resetValue, twentyFiveHundred, L"TwentyFiveHundred");
-    UpdateCallout(radioHeight, 1000, resetValue, oneThousand      , L"OneThousand");
-    UpdateCallout(radioHeight,  500, resetValue, fiveHundred      , L"FiveHundred");
-    UpdateCallout(radioHeight,  400, resetValue, fourHundred      , L"FourHundred");
-    UpdateCallout(radioHeight,  300, resetValue, threeHundred     , L"ThreeHundred");
-    UpdateCallout(radioHeight,  200, resetValue, twoHundred       , L"TwoHundred");
-    UpdateCallout(radioHeight,  100, resetValue, oneHundred       , L"OneHundred");
+    UpdateCallout(radioHeight, decisionHeight + dHCalloutAltitude, resetValue, approachingMinimumCallout, "ApproachingMinimums", 20);
+    UpdateCallout(radioHeight, decisionHeight                    , resetValue, minimumsCallout          , "Minimums"           , 9);
+
+    UpdateCallout(radioHeight, 2500, resetValue, twentyFiveHundred, "TwentyFiveHundred", 13);
+    UpdateCallout(radioHeight, 1000, resetValue, oneThousand      , "OneThousand"      , 13);
+    UpdateCallout(radioHeight,  500, resetValue, fiveHundred      , "FiveHundred"      , 13);
+    UpdateCallout(radioHeight,  400, resetValue, fourHundred      , "FourHundred"      , 13);
+    UpdateCallout(radioHeight,  300, resetValue, threeHundred     , "ThreeHundred"     , 13);
+    UpdateCallout(radioHeight,  200, resetValue, twoHundred       , "TwoHundred"       , 13);
+    UpdateCallout(radioHeight,  100, resetValue, oneHundred       , "OneHundred"       , 13);
 
     // Gear Height Offset cause the plane sits around 9.6ft soo...
     // when 10 callout triggers plane already slammed on ground XD
-    UpdateCallout(radioHeight,   50 + gearHeightOffset, resetValue, fifty , L"Fifty");
-    UpdateCallout(radioHeight,   40 + gearHeightOffset, resetValue, forty , L"Forty");
-    UpdateCallout(radioHeight,   30 + gearHeightOffset, resetValue, thirty, L"Thirty");
-    UpdateCallout(radioHeight,   20 + gearHeightOffset, resetValue, twenty, L"Twenty");
-    UpdateCallout(radioHeight,   10 + gearHeightOffset, resetValue, ten   , L"Ten");
+    UpdateCallout(radioHeight,   50 + gearHeightOffset, resetValue, fifty , "Fifty" , 13);
+    UpdateCallout(radioHeight,   40 + gearHeightOffset, resetValue, forty , "Forty" , 13);
+    UpdateCallout(radioHeight,   30 + gearHeightOffset, resetValue, thirty, "Thirty", 13);
+    UpdateCallout(radioHeight,   20 + gearHeightOffset, resetValue, twenty, "Twenty", 13);
+    UpdateCallout(radioHeight,   10 + gearHeightOffset, resetValue, ten   , "Ten"   , 13);
     /*
     if (radioHeight < 2500 && !twentyFiveHundred)
     {
-        PlayConfiguredCallout(L"TwentyFiveHundred");
+        PlayCallout(L"TwentyFiveHundred");
         //printf("\nTwentyFiveHundred\n");
         twentyFiveHundred = true;
     }
 
     if (radioHeight < 1000 && !oneThousand)
     {
-        PlayConfiguredCallout(L"OneThousand");
+        PlayCallout(L"OneThousand");
         //printf("\nOneThousand\n");
         oneThousand = true;
     }
     
     if (radioHeight < 500 && !fiveHundred)
     {
-        PlayConfiguredCallout(L"FiveHundred");
+        PlayCallout(L"FiveHundred");
         //printf("\nFiveHundred\n");
         fiveHundred = true;
     }
 
     if (radioHeight < 400 && !fourHundred)
     {
-        PlayConfiguredCallout(L"FourHundred");
+        PlayCallout(L"FourHundred");
         //printf("\nFourHundred\n");
         fourHundred = true;
     }
 
     if (radioHeight < 300 && !threeHundred)
     {
-        PlayConfiguredCallout(L"ThreeHundred");
+        PlayCallout(L"ThreeHundred");
         //printf("\nThreeHundred\n");
         threeHundred = true;
     }
 
     if (radioHeight < 200 && !twoHundred)
     {
-        PlayConfiguredCallout(L"TwoHundred");
+        PlayCallout(L"TwoHundred");
         //printf("\nTwoHundred\n");
         twoHundred = true;
     }
 
     if (radioHeight < 100 && !oneHundred)
     {
-        PlayConfiguredCallout(L"OneHundred");
+        PlayCallout(L"OneHundred");
         //printf("\nOneHundred\n");
         oneHundred = true;
     }
 
     if (radioHeight < 50 + gearHeightOffset && !fifty)
     {
-        PlayConfiguredCallout(L"Fifty");
+        PlayCallout(L"Fifty");
         //printf("\nFifty\n");
         fifty = true;
     }
 
     if (radioHeight < 40 + gearHeightOffset && !forty)
     {
-        PlayConfiguredCallout(L"Forty");
+        PlayCallout(L"Forty");
         //printf("\nForty\n");
         forty = true;
     }
 
     if (radioHeight < 30 + gearHeightOffset && !thirty)
     {
-        PlayConfiguredCallout(L"Thirty");
+        PlayCallout(L"Thirty");
         //printf("\nThirty\n");
         thirty = true;
     }
 
     if (radioHeight < 20 + gearHeightOffset && !twenty)
     {
-        PlayConfiguredCallout(L"Twenty");
+        PlayCallout(L"Twenty");
         //printf("\nTwenty\n");
         twenty = true;
     }
 
     if (radioHeight < 10 + gearHeightOffset && !ten)
     {
-        PlayConfiguredCallout(L"Ten");
+        PlayCallout(L"Ten");
         //printf("\nTen\n");
         ten = true;
     }
     */
     // Reset callout flags when climbing above their thresholds
-
+    /*
     if (indicatedAltitude > decisionHeight + resetValue && radioHeight > decisionHeight + resetValue)
     {
         minimumsCallout = false;
@@ -201,7 +225,7 @@ void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHe
     if (indicatedAltitude > decisionHeight + decisionHeightReset + resetValue && radioHeight > decisionHeight + decisionHeightReset + resetValue)
     {
         approachingMinimumCallout = false;
-    }
+    }*/
     /*
     if (radioHeight > 2500 + resetValue)
     {

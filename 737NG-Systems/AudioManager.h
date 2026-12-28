@@ -1,20 +1,15 @@
 #include <windows.h>
+#include <filesystem>
+#include <string>
 #pragma once
 
-// Return code
-enum class SoundPathResult
-{
-    Success,
-    InvalidArgument,
-    ExecutablePathError,
-    ConfigPathError,
-    ConfigKeyMissing,
-    PathTooLong,
-    FileNotFound,
-    PlaybackFailed
-};
+namespace fs = std::filesystem;
 
-SoundPathResult PlayCallout(const wchar_t* filename);
-SoundPathResult GetSoundPath(const wchar_t* key, wchar_t* output, DWORD outputSize);
-SoundPathResult PlayConfiguredCallout(const wchar_t* key);
-const wchar_t* GetSoundPathResultMessage(SoundPathResult result);
+int AudioManager_Init();
+int AudioManager_Shutdown();
+
+void PlayCallout(const char* filename);
+
+fs::path GetFilePath(const char* filename);
+
+std::string GetConfiguredPath(const char* key);
