@@ -6,8 +6,6 @@
 
 #include <climits>
 
-#define SEC 1000
-
 enum class AlertLevel
 {
     Warning,
@@ -75,11 +73,15 @@ void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight
     if (radioHeight < triggerHeight && !calloutTriggerd && currentPriority >= priority)
     {
         currentPriority = priority;
-        std::cout << "\ncurrentPriority: " << currentPriority << "\n";
-        PlayCallout(calloutName);
+        //std::cout << "\ncurrentPriority: " << currentPriority << "\n";
+        AudioManager_PlaySound(calloutName, true);
         calloutTriggerd = true;
+    }
+
+    if (IsSoundPlaying() == false)
+    {
         currentPriority = INT_MAX;
-        std::cout << "currentPriority: "<<currentPriority << "\n";
+        //std::cout << "currentPriority: " << currentPriority << "\n";
     }
 
     // reset the callout trigger above altitude

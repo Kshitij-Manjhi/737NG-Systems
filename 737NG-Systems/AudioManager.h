@@ -1,14 +1,31 @@
-#include <windows.h>
+#pragma once
 #include <filesystem>
 #include <string>
-#pragma once
 
 namespace fs = std::filesystem;
 
 int AudioManager_Init();
 int AudioManager_Shutdown();
 
-void PlayCallout(const char* filename);
+// starts playback of specific file
+void AudioManager_PlaySound(const char* filename);
+
+// stops ongoing playback and starts playback of specific file
+void AudioManager_PlaySound(const char* filename, bool interrupt);
+
+
+// stop playback of all file
+void AudioManager_StopSound();
+
+// stop playback of specific file
+void AudioManager_StopSound(const char* filename);
+
+
+// returns true if any file is playing
+bool IsSoundPlaying();
+
+// returns true if specific file is playing
+bool IsSoundPlaying(const char* filename);
 
 fs::path GetFilePath(const char* filename);
 

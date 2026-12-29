@@ -8,7 +8,6 @@
 //------------------------------------------------------------------------------
 
 #include <windows.h>
-#include <tchar.h>
 #include <stdio.h>
 #include <strsafe.h>
 #include <iostream>
@@ -22,8 +21,6 @@
 
 #include <mmsystem.h>
 #pragma comment(lib, "winmm.lib")
-
-#include "miniaudio.h"
 
 #define SEC 1000
 int cnt = 0;
@@ -233,7 +230,7 @@ void testDataRequest()
 
 void testOneSound(const char* filename, const char* display, int delay)
 {
-    PlayCallout(filename);
+    AudioManager_PlaySound(filename);
     std::cout << "\r\033[2K" << display;
     Sleep(delay);
     
@@ -276,12 +273,14 @@ int main ()
     printf("0. Exit\n");
     printf("---------------------------------\n");
 
-    if (AudioManager_Init() != MA_SUCCESS) {
-        //std::cout << "AudioManager Initialisation Failed with code: %d" << AudioManager_Init();
-        return 1;
+    int audioManager = AudioManager_Init();
+
+    if (audioManager != 0) {
+        std::cout << "AudioManager Initialisation Failed with code: " << audioManager;
+        return audioManager;
     }
 
-    //std::cout << "AudioManager Initialised";
+    std::cout << "AudioManager Initialised";
 
     while (TRUE)
     {
@@ -301,7 +300,25 @@ int main ()
         else if (options == "3")
         {
             printf("**miniaudio Test**\n");
-            PlayCallout("ApproachingMinimums");
+            AudioManager_PlaySound("ApproachingMinimums");
+            std::cout << std::boolalpha << IsSoundPlaying();
+            Sleep(400);
+            AudioManager_StopSound("ApproachingMinimums");
+            std::cout << IsSoundPlaying();
+            Sleep(1000);
+            std::cout << "\n";
+            AudioManager_PlaySound("Minimums");
+            std::cout << IsSoundPlaying();
+            Sleep(600);
+            AudioManager_StopSound("Minimums");
+            std::cout << IsSoundPlaying();
+            Sleep(1000);
+            std::cout << "\n" << "\n";
+            AudioManager_PlaySound("ApproachingMinimums");
+            std::cout << std::boolalpha << IsSoundPlaying();
+            Sleep(500);
+            AudioManager_PlaySound("ApproachingMinimums", true);
+            std::cout << std::boolalpha << IsSoundPlaying();
         }
 
         else if (options == "4")
@@ -322,8 +339,8 @@ int main ()
         }
     };
 
-    if (AudioManager_Shutdown() == MA_SUCCESS) {
-        //std::cout << "AudioManager_Shutdown...";
+    if (audioManager == 0) {
+        std::cout << "AudioManager_Shutdown...";
     }
 
     return 0;
