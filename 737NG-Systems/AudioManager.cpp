@@ -11,14 +11,6 @@ namespace fs = std::filesystem;
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 
-ma_result result;
-ma_engine engine;
-std::unordered_map<std::string, ma_sound> sounds;
-
-fs::path configFile = GetFilePath("config.ini");
-
-double volume = GetPrivateProfileIntA("Audio", "Volume", 50, configFile.string().c_str());
-
 // things to add
 // ma_sound_is_playing()
 // ma_sound_init_from_file()
@@ -27,6 +19,14 @@ double volume = GetPrivateProfileIntA("Audio", "Volume", 50, configFile.string()
 // ma_sound_stop()
 // ma_sound_seek_to_pcm_frame(&sound, 0)
 // ma_sound_uninit()
+
+ma_result result;
+ma_engine engine;
+std::unordered_map<std::string, ma_sound> sounds;
+
+fs::path configFile = GetFilePath("config.ini");
+
+double volume = GetPrivateProfileIntA("Audio", "Volume", 50, configFile.string().c_str());
 
 // preloading sounds to map
 int AudioManager_PreloadSounds(const char* filename)
@@ -166,6 +166,7 @@ bool IsSoundPlaying(const char* filename)
     return false;
 }
 
+// returns fullpath of a file
 fs::path GetFilePath(const char* filename)
 {
     //std::filesystem::path relative_path = filename;
@@ -180,6 +181,7 @@ fs::path GetFilePath(const char* filename)
     return full_path;
 }
 
+// returns file path of key read from config.ini
 std::string GetConfiguredPath(const char* key) 
 {
     char buffer[MAX_PATH];

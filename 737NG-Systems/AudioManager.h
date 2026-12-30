@@ -27,6 +27,8 @@ bool IsSoundPlaying();
 // returns true if specific file is playing
 bool IsSoundPlaying(const char* filename);
 
+// returns fullpath of a file
 fs::path GetFilePath(const char* filename);
 
+// returns file path of key read from config.ini
 std::string GetConfiguredPath(const char* key);

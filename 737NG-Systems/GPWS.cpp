@@ -6,6 +6,9 @@
 
 #include <climits>
 
+// latter at some point in distant future
+
+/*
 enum class AlertLevel
 {
     Warning,
@@ -18,7 +21,8 @@ struct Callout
     const char* name;
     int priority;
     AlertLevel alertLevel;
-};
+};*/
+
 
 // true = triggered
 // false = not triggere
@@ -38,9 +42,9 @@ bool thirty = true;
 bool twenty = true;
 bool ten = true;
 
-int dHCalloutAltitude = 80;
-int resetValue = 300;
-int gearHeightOffset = 10;
+int dHCalloutAltitude = 80; // 80ft above the minimums
+int resetValue = 300;       // reset callout above 300 ft
+int gearHeightOffset = 10;  // plane sits at about 9.6ft
 
 int currentPriority = INT_MAX;
 
@@ -67,9 +71,11 @@ void GPWS_Init()
 // Cleaning up the code
 // calling and reseting
 
+
+// priority based preemption callout
 void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight, bool &calloutTriggerd, const char* calloutName, int priority){
     
-    // Trigger when below the altitude
+    // Triggers the callout when below the altitude and not triggered and priority is equal or lesser number
     if (radioHeight < triggerHeight && !calloutTriggerd && currentPriority >= priority)
     {
         currentPriority = priority;
@@ -78,6 +84,7 @@ void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight
         calloutTriggerd = true;
     }
 
+    // if callout has finished playing set the priority to max number
     if (IsSoundPlaying() == false)
     {
         currentPriority = INT_MAX;
@@ -91,8 +98,7 @@ void  UpdateCallout(double radioHeight, double triggerHeight, double resetHeight
     }
 }
 
-// updating gpws and calling at the same time
-// might need to change the logic again
+// configuring the callouts
 void GPWS_Update(double radioHeight, double indicatedAltitude, double decisionHeight)
 {
     // Callout Trigger when below their threshold
