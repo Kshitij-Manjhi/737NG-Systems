@@ -1,96 +1,61 @@
 # 737NG-Systems
 
-**737NG-Systems** is an external C++ application for **Microsoft Flight Simulator X: Steam Edition (FSX: SE)**. It connects to FSX through SimConnect, reads aircraft altitude data, and plays configurable landing callouts through WAV audio files.
+**737NG-Systems** is a standalone C++ application for **Microsoft Flight Simulator X: Steam Edition (FSX: SE)**. It connects to the simulator through SimConnect, reads aircraft radio height, indicated altitude, and decision height, and plays configurable landing callouts from WAV audio files.
 
 ## Features
 
-- Connects to FSX through SimConnect.
-- Reads the aircraft's radio height, indicated altitude, and decision-height setting.
-- Plays callouts for approaching minimums, minimums, and selected radio-height thresholds.
-- Lets you use custom callout sounds by changing their file paths in `config.ini`.
-- Includes a sound-test option so you can check the configured callout audio.
+- Connects to FSX: Steam Edition through SimConnect.
+- Reads radio height, indicated altitude, and the aircraft's decision-height setting.
+- Provides callouts for **Approaching Minimums**, **Minimums**, and selected radio-height thresholds.
+- Supports custom WAV files through `config.ini`.
+- Includes an audio-test option to play the configured callouts in sequence.
+- Uses an audio manager to preload callout sounds and control playback.
 
-The current callouts include **2500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, and 10 feet**, plus **Approaching Minimums** and **Minimums**.
+The included callouts are **2500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, and 10 feet**, plus **Approaching Minimums** and **Minimums**. The 50-foot-and-below callout trigger points include a small height offset in the current implementation.
 
-## Prerequisites
+## Requirements
 
-To run the application, you need:
-
-- A Windows PC capable of running the supplied Win32 (x86) build.
+- Windows.
 - **FSX: Steam Edition**.
-- **Microsoft Flight Simulator SimConnect Client v10.0.62615.0** installed. Having FSX installed does not always mean this required client runtime is available.
-- The `config.ini` file and the WAV files referenced by it.
+- The **Microsoft Flight Simulator SimConnect Client v10.0.62615.0** runtime.
+- The matching `config.ini` file and WAV files referenced by it.
+- The supplied **Win32 (x86)** build, if using the precompiled release.
 
-### Install the required SimConnect runtime
+Having FSX installed does not necessarily mean the required SimConnect client runtime is installed. If the program fails to start with a side-by-side configuration error, check the runtime and other required Windows dependencies.
 
-1. Open Steam and go to your **Library**.
-2. Right-click **Microsoft Flight Simulator X: Steam Edition** and select **Properties**.
-3. Open **Installed Files** and select **Browse** to open the FSX installation folder.
-4. In the FSX folder that opened, open the folders below **one at a time, in this order**:
+### Installing the SimConnect runtime
 
-   ```text
-   FSX installation folder
-   └── SDK
-       └── Core Utilities Kit
-           └── SimConnect SDK
-               └── LegacyInterfaces
-                   └── FSX-SE
-                       └── SimConnect.msi
-   ```
-
-   When you reach the **FSX-SE** folder, you should see **`SimConnect.msi`** inside it.
-
-5. Double-click **`SimConnect.msi`**.
-6. Follow the instructions in the installer to complete the installation. This installs **Microsoft Flight Simulator SimConnect Client v10.0.62615.0**.
-
-Start FSX before using the application if you want to receive live aircraft data. If Windows displays a *side-by-side configuration* error before the console opens, a required assembly/runtime may be missing or incompatible. Check that **Microsoft Flight Simulator SimConnect Client v10.0.62615.0** is installed. The application cannot connect to FSX if the required SimConnect runtime is unavailable.
-
-## Installation and use
-
-1. Download and extract the latest [release](https://github.com/Kshitij-Manjhi/737NG-Systems/releases) ZIP to a folder of your choice.
-2. Keep `737NG-Systems.exe`, `config.ini`, and the `Sounds` folder together as shown below.
-3. Check that the paths in `config.ini` match the sound files you have.
-4. Start FSX: Steam Edition.
-5. Run `737NG-Systems.exe`.
-6. Use the console menu:
-   - `1` — Start 737NG-Systems and connect to FSX.
-   - `2` — Play the configured callouts in sequence as an audio test.
-   - `0` — Exit the application.
-7. While the live connection is running, press a key in the console to interrupt the connection loop and return from the running session.
-
-Example folder layout:
+For the FSX: Steam Edition SDK installation, the installer is typically located under the FSX installation directory at:
 
 ```text
-737NG-Systems/
-├── 737NG-Systems.exe
-├── config.ini
-└── Sounds/
-    ├── Approaching Minimums.wav
-    ├── Minimums.wav
-    ├── Twenty Five Hundred.wav
-    ├── One Thousand.wav
-    ├── Five Hundred.wav
-    ├── Four Hundred.wav
-    ├── Three Hundred.wav
-    ├── Two Hundred.wav
-    ├── One Hundred.wav
-    ├── Fifty.wav
-    ├── Forty.wav
-    ├── Thirty.wav
-    ├── Twenty.wav
-    └── Ten.wav
+SDK\Core Utilities Kit\SimConnect SDK\LegacyInterfaces\FSX-SE\SimConnect.msi
 ```
 
-The executable looks for `config.ini` in the same directory as the executable. Relative sound paths in the configuration are resolved from that directory, not from the folder the command prompt happens to be using.
+If that installer is present, run `SimConnect.msi` and follow its prompts. The exact location may vary depending on how FSX and its SDK components were installed.
 
-## Configure your callout sounds
+## Download and run
 
-Open `config.ini` in a text editor. The application reads sound entries from the `[Audio]` section. Each setting name is a key used by the program, and its value is the path to the WAV file to play.
+1. Open the [GitHub Releases page](https://github.com/Kshitij-Manjhi/737NG-Systems/releases).
+2. Download and extract the release ZIP.
+3. Keep `737NG-Systems.exe`, `config.ini`, and the `Sounds` folder together.
+4. Start FSX: Steam Edition.
+5. Run `737NG-Systems.exe` from the extracted release folder.
+6. Choose an option from the console menu. You can select an option using its number or type its command:
+   - `1` or `Start` — Start the systems application and connect to FSX.
+   - `2` or `Test` — Run the audio test.
+   - `3` or `Exit` — Close the application.
 
-Example configuration:
+While the live connection is running, press a key in the console to interrupt the connection loop and return to the menu.
+
+## Configure callout sounds
+
+Open `config.ini` in a text editor. Sound settings are read from the `[Audio]` section. Each setting name is a key used by the application, and its value is the path to the corresponding WAV file. The `Volume` setting controls the audio engine's output volume; the current default is `50` when the setting is absent.
+
+Example:
 
 ```ini
 [Audio]
+Volume=50
 ApproachingMinimums=Sounds\Approaching Minimums.wav
 Minimums=Sounds\Minimums.wav
 TwentyFiveHundred=Sounds\Twenty Five Hundred.wav
@@ -107,44 +72,49 @@ Twenty=Sounds\Twenty.wav
 Ten=Sounds\Ten.wav
 ```
 
-### Replace a sound
+### Example: changing the Minimums sound
 
-1. Put your replacement WAV file in the `Sounds` folder.
-2. Either give it the same filename as the sound you are replacing, or update that setting in `config.ini`.
-3. Save `config.ini` and run the audio test from the application menu.
+1. Copy your replacement WAV file into the `Sounds` folder (for example, `Sounds\My Minimums.wav`).
+2. Open `config.ini` and change the `Minimums` line to point to that file:
 
-For example, to use a different minimums sound:
+   ```ini
+   Minimums=Sounds\My Minimums.wav
+   ```
 
-```ini
-Minimums=Sounds\My Minimums.wav
-```
+   You can also use an absolute path to a WAV file elsewhere on your computer, including another drive:
 
-Make sure `Sounds\My Minimums.wav` exists. The file should be a WAV format supported by Windows `PlaySoundW`.
+   ```ini
+   Minimums=D:\MyAudio\My Minimums.wav
+   ```
 
-### Use an absolute path instead
+3. Save `config.ini` and run the application again. Use menu option `2` to test the configured callouts.
 
-Absolute paths are supported too, for example:
-
-```ini
-Minimums=D:\MyAudio\My Minimums.wav
-```
+Keep `config.ini` next to `737NG-Systems.exe`. Ensure the filename and path in each setting match the actual WAV file. The `Volume` value is a percentage, with `50` as the default when the setting is absent.
 
 ## Troubleshooting
 
-### The app shows a side-by-side configuration error before opening
-
-Windows may be unable to load the required SimConnect assembly or another runtime dependency. Check the exact Windows error/activation trace and confirm that **Microsoft Flight Simulator SimConnect Client v10.0.62615.0** is installed.
-
-### The app keeps waiting to connect
+### The application cannot connect to FSX
 
 - Make sure FSX: Steam Edition is running.
-- Confirm that **Microsoft Flight Simulator SimConnect Client v10.0.62615.0** is installed.
+- Confirm that the required SimConnect client runtime is installed.
 - Check that FSX has not been launched in Safe Mode.
 
-### A callout does not play
+### The application fails to open with a side-by-side configuration error
 
-- Confirm `config.ini` is beside `737NG-Systems.exe`.
-- Check that the setting is inside the `[Audio]` section and its key matches the key used by the program.
-- Verify that the path and filename are correct, including spaces and the `.wav` extension.
-- Ensure the WAV file exists and can be played by Windows.
-- Choose option `2` in the console menu to test the configured callouts.
+Check the Windows error details and confirm that the required SimConnect runtime and other dependencies are installed and compatible with the build.
+
+### A callout is missing or does not play
+
+- Confirm that `config.ini` is next to `737NG-Systems.exe`.
+- Check that the entry is under `[Audio]` and its key matches a sound key used by the program.
+- Verify that the configured WAV file exists and that the path is correct.
+- Review the startup warnings for sound initialisation errors.
+- Run the audio test using menu option `2`.
+
+## Project status
+
+This project is under development. Behaviour and packaging may change between releases. Please include your FSX edition, build version, and any displayed error code when reporting a problem.
+
+## Releases
+
+Download precompiled builds from the [Releases page](https://github.com/Kshitij-Manjhi/737NG-Systems/releases).
