@@ -61,3 +61,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Exclude third-party miniaudio library from GitHub language statistics
+miniaudio.h linguist-vendored
