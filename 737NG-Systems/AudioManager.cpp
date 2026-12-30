@@ -1,106 +1,209 @@
 #include "AudioManager.h"
-#include <windows.h>
-#include <tchar.h>
 #include <iostream>
-#include <mmsystem.h>
+#include <unordered_map>
+#include <filesystem>
+#include <typeinfo>
+
+namespace fs = std::filesystem;
+
 #pragma comment(lib, "winmm.lib")
 
-void PlayCallout(const wchar_t* filename)
-{
-    DWORD attributes = GetFileAttributesW(filename);
+#define MINIAUDIO_IMPLEMENTATION
+#include "miniaudio.h"
 
-    if (attributes == INVALID_FILE_ATTRIBUTES ||
-        (attributes & FILE_ATTRIBUTE_DIRECTORY))
-    {
-        wprintf(L"\nFile not found: %ls\n", filename);
-        return;
+// things to add
+// ma_sound_is_playing()
+// ma_sound_init_from_file()
+// ma_sound sound;
+// ma_sound_start()
+// ma_sound_stop()
+// ma_sound_seek_to_pcm_frame(&sound, 0)
+// ma_sound_uninit()
+
+ma_result result;
+ma_engine engine;
+std::unordered_map<std::string, ma_sound> sounds;
+
+fs::path configFile = GetFilePath("config.ini");
+
+double volume = GetPrivateProfileIntA("Audio", "Volume", 50, configFile.string().c_str());
+
+int notInitialisedSounds;
+
+// preloading sounds to map
+int AudioManager_PreloadSounds(const char* filename)
+{
+    auto [it, inserted] = sounds.try_emplace(filename);
+
+    result = ma_sound_init_from_file(&engine, GetConfiguredPath(filename).c_str(), 0, NULL, NULL, &it->second);
+    if (result != MA_SUCCESS) {
+        std::cout << "\nWARNING: Failed to initialise sound \"" << filename << "\"\n" 
+                  << "Error code: " << result << "\n\n";
+        sounds.erase(it);
+        notInitialisedSounds++;
+        return result;
     }
 
-    BOOL result = PlaySoundW(
-        filename,
-        NULL,
-        SND_FILENAME | SND_ASYNC | SND_NODEFAULT
-    );
-
-    //wprintf(L"\nFile found: %ls\n", filename);
-    //printf("\nPlaySound result: %d\n", result);
+    return result;
 }
 
-void GetSoundPath(
-    const wchar_t* key,
-    wchar_t* output,
-    DWORD outputSize)
+// initialise the audio manager
+// returns 0 if both engine and sounds initialised
+// returns -ve number for miniaudio errors
+// returns +ve number for number of sounds not initialised
+int AudioManager_Init()
 {
-    if (output == nullptr || outputSize == 0)
-        return;
+    notInitialisedSounds = 0;
 
-    output[0] = L'\0';
-
-    wchar_t exePath[MAX_PATH] = {};
-
-    DWORD length = GetModuleFileNameW(
-        nullptr, exePath, MAX_PATH);
-
-    if (length == 0 || length >= MAX_PATH)
-        return;
-
-    // Keep the executable's directory.
-    wchar_t* lastSlash = wcsrchr(exePath, L'\\');
-
-    if (lastSlash == nullptr)
-        return;
-
-    *(lastSlash + 1) = L'\0';
-
-    // Find config.ini beside the executable.
-    wchar_t configPath[MAX_PATH] = {};
-
-    if (wcscpy_s(configPath, MAX_PATH, exePath) != 0 ||
-        wcscat_s(configPath, MAX_PATH, L"config.ini") != 0)
-        return;
-
-    wchar_t configuredPath[MAX_PATH] = {};
-
-    GetPrivateProfileStringW(
-        L"Audio",
-        key,
-        L"",
-        configuredPath,
-        MAX_PATH,
-        configPath);
-
-    if (configuredPath[0] == L'\0')
-        return;
-
-    // Preserve absolute drive-letter and UNC paths.
-    bool isAbsolute =
-        (configuredPath[1] == L':' &&
-            configuredPath[2] == L'\\') ||
-        (configuredPath[0] == L'\\' &&
-            configuredPath[1] == L'\\');
-
-    if (isAbsolute)
-    {
-        wcscpy_s(output, outputSize, configuredPath);
+    result = ma_engine_init(NULL, &engine);
+    if (result != MA_SUCCESS) {
+        std::cout << "Audio Engine error code " << result << "\n";
+        return result;  // Failed to initialize the engine.
     }
+
+    // volume controle 0 to 1
+    ma_engine_set_volume(&engine, volume / 100);
+    //std::cout << volume/100 << "\n";
+
+    AudioManager_PreloadSounds("ApproachingMinimums");
+    AudioManager_PreloadSounds("Minimums");
+    AudioManager_PreloadSounds("TwentyFiveHundred");
+    AudioManager_PreloadSounds("OneThousand");
+    AudioManager_PreloadSounds("FiveHundred");
+    AudioManager_PreloadSounds("FourHundred");
+    AudioManager_PreloadSounds("ThreeHundred");
+    AudioManager_PreloadSounds("TwoHundred");
+    AudioManager_PreloadSounds("OneHundred");
+    AudioManager_PreloadSounds("Fifty");
+    AudioManager_PreloadSounds("Forty");
+    AudioManager_PreloadSounds("Thirty");
+    AudioManager_PreloadSounds("Twenty");
+    AudioManager_PreloadSounds("Ten");
+    
+    if (notInitialisedSounds != 0)
+        return notInitialisedSounds;
+
     else
+        return result;
+}
+
+// uninitialises the sounds and the audio engine
+// returns result
+int AudioManager_Shutdown()
+{
+    if (result != MA_SUCCESS) {
+        return result;
+    }
+
+    for (auto& [name, sound] : sounds)
     {
-        // Resolve relative paths beside the executable.
-        if (wcscpy_s(output, outputSize, exePath) != 0 ||
-            wcscat_s(output, outputSize, configuredPath) != 0)
-        {
-            output[0] = L'\0';
-        }
+        ma_sound_uninit(&sound);
+    }
+
+    sounds.clear();
+
+    //ma_sound_uninit(&sound);
+    ma_engine_uninit(&engine);
+    return result;
+}
+
+void AudioManager_PlaySound(const char* filename)
+{
+    auto it = sounds.find(filename);
+
+    if (it == sounds.end())
+        return;  // if file not in map
+
+    //std::cout << filename << "\n";
+    //std::string key = GetConfiguredPath(filename);
+    //ma_engine_play_sound(&engine, key.c_str(), NULL);
+    ma_sound_seek_to_pcm_frame(&it->second, 0);
+    ma_sound_start(&it->second);
+}
+
+// stops ongoing playback and starts playback of specific file
+void AudioManager_PlaySound(const char* filename, bool interrupt)
+{
+    auto it = sounds.find(filename);
+
+    if (it == sounds.end())
+        return;  // if file not in map
+    
+    if (interrupt)
+        AudioManager_StopSound();
+    
+    ma_sound_seek_to_pcm_frame(&it->second, 0);
+    ma_sound_start(&it->second);
+}
+
+// stops playback of specific file 
+void AudioManager_StopSound(const char* filename)
+{
+    auto it = sounds.find(filename);
+
+    if (it == sounds.end())
+        return;  // if file not in map
+
+    //std::string key = GetConfiguredPath(filename);
+    ma_sound_stop(&it->second);
+}
+
+// stops playback of specific all file 
+void AudioManager_StopSound()
+{
+    for (auto& [name, sound] : sounds)
+    {
+        if (ma_sound_is_playing(&sound) != MA_FALSE)
+            ma_sound_stop(&sound);
     }
 }
 
 
-void PlayConfiguredCallout(const wchar_t* key)
+// returns true if any sound is playing
+bool IsSoundPlaying()
 {
-    wchar_t soundPath[MAX_PATH] = {};
+    for (auto& [name, sound] : sounds) 
+    {
+        if (ma_sound_is_playing(&sound) != MA_FALSE)
+            return true;
+    }
 
-    GetSoundPath(key, soundPath, MAX_PATH);
+    return false;
+}
 
-    if (soundPath[0] != L'\0')
-        PlayCallout(soundPath);
+// returns true if any file is playing
+bool IsSoundPlaying(const char* filename)
+{
+    auto it = sounds.find(filename);
+
+    if (it == sounds.end())
+        return false;
+    
+    if (ma_sound_is_playing(&it->second) != MA_FALSE)
+            return true;
+
+    return false;
+}
+
+// returns fullpath of a file
+fs::path GetFilePath(const char* filename)
+{
+    //std::filesystem::path relative_path = filename;
+    fs::path full_path = fs::weakly_canonical(filename);
+    
+    //std::cout << relative_path << "\n";
+    //std::cout << typeid(relative_path).name() << "\n";
+    
+    //std::cout << full_path << "\n";
+    //std::cout << typeid(full_path).name() << "\n";
+    
+    return full_path;
+}
+
+// returns file path of key read from config.ini
+std::string GetConfiguredPath(const char* key) 
+{
+    char buffer[MAX_PATH];
+    GetPrivateProfileStringA("Audio", key, "", buffer, MAX_PATH,configFile.string().c_str());
+    return buffer;
 }
