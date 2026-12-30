@@ -41,9 +41,9 @@ If that installer is present, run `SimConnect.msi` and follow its prompts. The e
 4. Start FSX: Steam Edition.
 5. Run `737NG-Systems.exe` from the extracted release folder.
 6. Choose an option from the console menu. You can select an option using its number or type its command:
-   - `1` or `Start` — Start the systems application and connect to FSX.
-   - `2` or `Test` — Run the audio test.
-   - `3` or `Exit` — Close the application.
+   - `1` or `start` — Start the systems application and connect to FSX.
+   - `2` or `test` — Run the audio test.
+   - `3` or `exit` — Close the application.
 
 While the live connection is running, press a key in the console to interrupt the connection loop and return to the menu.
 
