@@ -38,6 +38,9 @@
     <ClInclude Include="GPWS.h">
       <Filter>GPWS</Filter>
     </ClInclude>
+    <ClInclude Include="miniaudio.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="config.ini" />

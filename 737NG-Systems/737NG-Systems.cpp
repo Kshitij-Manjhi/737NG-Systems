@@ -3,12 +3,11 @@
 //  737NG-Systems
 //  
 //	Description:
-//				Currently requests Radio Height and Decision Height of 
-//				aircraft
+//				Currently requests Radio Height, indicated Altitide and  
+//				Decision Height of aircraft
 //------------------------------------------------------------------------------
 
 #include <windows.h>
-#include <tchar.h>
 #include <stdio.h>
 #include <strsafe.h>
 #include <iostream>
@@ -17,7 +16,6 @@
 
 #include "GPWS.h"
 #include "AudioManager.h"
-//#include "SimConnectManager.h"
 
 #include "SimConnect.h"
 
@@ -30,6 +28,7 @@ int cnt = 0;
 int quit = 0;
 HANDLE  hSimConnect = NULL;
 
+// data needed from the sim
 struct Struct1
 {
     char title[256];
@@ -38,19 +37,32 @@ struct Struct1
     double DECISION_HEIGHT;
 };
 
+// event needed from the sim
 static enum EVENT_ID {
     EVENT_SIM_START,
     EVENT_SIM_STOP,
+    EVENT_SIM_PAUSE,
 };
 
+// data id
 static enum DATA_DEFINE_ID {
     DEFINITION_1,
 };
 
+// request id
 static enum DATA_REQUEST_ID {
     REQUEST_1,
 };
 
+
+// Call back function
+// currently contains:
+// SIMCONNECT_RECV_ID_OPEN
+// SIMCONNECT_RECV_ID_OPEN with connected message 
+//      EVENT_SIM_STOP shows press key message and pauses the request, 
+//      EVENT_SIM_START resumes the request, EVENT_SIM_PAUSE pauses/resuems the request
+// SIMCONNECT_RECV_ID_SIMOBJECT_DATA to process the data and call GPWS_Update()
+// SIMCONNECT_RECV_ID_QUIT to close the connection
 void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pContext)
 {
     HRESULT hr;
@@ -59,31 +71,54 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
     {
     case SIMCONNECT_RECV_ID_OPEN:
         //SIMCONNECT_RECV_OPEN* openData = (SIMCONNECT_RECV_OPEN*)pData;
-        hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SIM_FRAME);
+        if (cnt > 0)
+        {
+            printf("\nConnected to Flight Simulator!\n\n");
+            cnt = 0;
+        }
+            
+        else
+            printf("Connected to Flight Simulator!\n\n");
+
+        printf("Waiting for data...");
         break;
 
-    /*case SIMCONNECT_RECV_ID_EVENT:
+    case SIMCONNECT_RECV_ID_EVENT:
     {
         SIMCONNECT_RECV_EVENT* evt = (SIMCONNECT_RECV_EVENT*)pData;
-
+        
         switch (evt->uEventID)
         {
         case EVENT_SIM_STOP:
-            //printf("\nEVENT_SIM_STOP");
+            //printf("\rEVENT_SIM_STOP");
+            hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_NEVER);
+            printf("\r\033[2KPress Key to Stop!");
             break;
+
         case EVENT_SIM_START:
-
-            //printf("\nEVENT_SIM_START");
+            //printf("\rEVENT_SIM_START");
             // Now the sim is running, request information on the user aircraft
-            //hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_ONCE);
+            hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SIM_FRAME);
 
             break;
-
+                
+        case EVENT_SIM_PAUSE:
+            if (evt->dwData == 1)
+            {
+                hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_NEVER);
+            }
+            else
+            {
+                hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SIM_FRAME);
+            }
+            
+            break;
+        
         default:
             break;
         }
         break;
-    }*/
+    }
 
     case SIMCONNECT_RECV_ID_SIMOBJECT_DATA:
     {
@@ -100,9 +135,8 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
             if (SUCCEEDED(StringCbLengthA(&pS->title[0], sizeof(pS->title), NULL))) // security check
             {
-                //printf("\rObjectID=%d  Title=\"%s\" RH=%.2f ft IA=%.2f ft DH=%.2f ft   ", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->INDICATED_ALTITUDE, pS->DECISION_HEIGHT);
-                //decisionHeight = pS->DECISION_HEIGHT;
-                //radioHight = pS->RADIO_HEIGHT;
+                printf("\rObjectID=%d  Title=\"%s\" RH=%.2f ft IA=%.2f ft DH=%.2f ft   ", ObjectID, pS->title, pS->RADIO_HEIGHT, pS->INDICATED_ALTITUDE, pS->DECISION_HEIGHT);
+                
                 GPWS_Update(pS->RADIO_HEIGHT, pS->INDICATED_ALTITUDE,pS->DECISION_HEIGHT);
             }
 
@@ -114,41 +148,39 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
 
     case SIMCONNECT_RECV_ID_QUIT:
     {
-        //printf("\nSIMCONNECT_RECV_ID_QUIT");
+        printf("\nSimulator closed...");
         quit = 1;
         break;
     }
 
     default:
-        printf("\nReceived:%d\n", pData->dwID);
+        //printf("\nReceived:%d\n", pData->dwID);
         break;
     }
 }
 
+// tries to connect to Sim and requests the data
 void testDataRequest()
 {
     HRESULT hr;
     quit = 0;
 
     printf("\nConnecting to Flight Simulator...\n");
+    GPWS_Init();
 
     while (0 == quit)
     {
         if (_kbhit())
         {
             char key = _getch();
-            printf("\nClosing Connection...\n");
-            hr = SimConnect_Close(hSimConnect);
-            printf("Connection Terminated...\n");
+            printf("\nUser Interrupted...\n");
             cnt = 0;
             quit = 1;
             break;
         }
 
-        else if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
+        if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
         {
-            printf("\nConnected to Flight Simulator!\n"); 
-
             // Set up the data definition, but do not yet do anything with it
             hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Title", NULL, SIMCONNECT_DATATYPE_STRING256);
             hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Radio Height", "Feet");
@@ -156,30 +188,28 @@ void testDataRequest()
             hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Decision Height", "Feet");
 
             // Request an event when the simulation starts
-            //hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_START, "SimStart");
-            //hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STOP, "SimStop");
-            
+            hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_START, "SimStart");
+            hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STOP, "SimStop");
+            hr = SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_PAUSE, "Pause");
+
+            //hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SIM_FRAME);
+
             while (quit == 0)
             {
                 if (_kbhit())
                 {
                     char key = _getch();
-                    printf("\nClosing Connection...\n");
-                    hr = SimConnect_Close(hSimConnect);
-                    printf("Connection Terminated...\n");
-                    cnt = 0;
-                    quit = 1;
+                    printf("\nUser Interrupted...\n");
                     break;
                 }
-                
-                else
-                {
-                    SimConnect_CallDispatch(hSimConnect, MyDispatchProcRD, NULL);
-                    Sleep(1);
-                }
-            }
-        }
 
+                SimConnect_CallDispatch(hSimConnect, MyDispatchProcRD, NULL);
+                Sleep(1);
+            }
+
+            cnt = 0;
+            quit = 1;
+        }
         else
         {
             cnt++;
@@ -187,91 +217,115 @@ void testDataRequest()
             Sleep(SEC);
         }
     }
+
+    if (hSimConnect != NULL) 
+    {
+        printf("\nClosing Connection...\n");
+        hr = SimConnect_Close(hSimConnect);
+        hSimConnect = NULL;
+        
+        if (FAILED(hr))
+        {
+            printf("Warning: Failed to close SimConnect cleanly.\n");
+        }
+        else 
+        {
+            printf("Connection Terminated...\n");
+        }
+    }
 }
 
+
+void testOneSound(const char* filename, const char* display, int delay)
+{
+    AudioManager_PlaySound(filename);
+    std::cout << "\r\033[2K" << display;
+    Sleep(delay);
+    
+}
+
+// this is for testing all the sound
+// have to add key press termination
+// add audio test pass or fail ;)
 void testSound()
 {
-    PlayConfiguredCallout(L"ApproachingMinimums");
-    printf("\nApproaching Minimums");
-    Sleep(1.8 * SEC);
-    PlayConfiguredCallout(L"Minimums");
-    printf("\nMinimums");
-    Sleep(1.3 * SEC);
-    PlayConfiguredCallout(L"TwentyFiveHundred");
-    printf("\nTwentyFiveHundred");
-    Sleep(1.4 * SEC);
-    PlayConfiguredCallout(L"OneThousand");
-    printf("\nOneThousand");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"FiveHundred");
-    printf("\nFiveHundred");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"FourHundred");
-    printf("\nFourHundred");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"ThreeHundred");
-    printf("\nThreeHundred");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"TwoHundred");
-    printf("\nTwoHundred");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"OneHundred");
-    printf("\nOneHundred");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"Fifty");
-    printf("\nFifty");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"Forty");
-    printf("\nForty");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"Thirty");
-    printf("\nThirty");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"Twenty");
-    printf("\nTwenty");
-    Sleep(SEC);
-    PlayConfiguredCallout(L"Ten");
-    printf("\nTen\n");
-    Sleep(SEC);
+    printf("\n**Audio Test**\n");
+
+    testOneSound("ApproachingMinimums", "Approaching Minimums", 1800);
+    testOneSound("Minimums",            "Minimums",             1300);
+    testOneSound("TwentyFiveHundred",   "Twenty Five Hundred",  1400);
+    testOneSound("OneThousand",         "One Thousand",         SEC);
+    testOneSound("FiveHundred",         "Five Hundred",         SEC);
+    testOneSound("FourHundred",         "Four Hundred",         SEC);
+    testOneSound("ThreeHundred",        "Three Hundred",        SEC);
+    testOneSound("TwoHundred",          "Two Hundred",          SEC);
+    testOneSound("OneHundred",          "One Hundred",          SEC);
+    testOneSound("Fifty",               "Fifty",                SEC);
+    testOneSound("Forty",               "Forty",                SEC);
+    testOneSound("Thirty",              "Thirty",               SEC);
+    testOneSound("Twenty",              "Twenty",               SEC);
+    testOneSound("Ten",                 "Ten",                  SEC);
+
 }
 
-int __cdecl _tmain(int argc, _TCHAR* argv[])
+// main code to display the options and all
+int main ()
 {
-    
-
-    int options;
-    printf("=================================\n");
-    printf("          737NG-Systems          \n");
-    printf("=================================\n");
-
+    std::string options;
+    std::cout << std::string(66,'=') << "\n";
+    std::cout << std::string(26, ' ') << "737NG-Systems" << std::string(27, ' ') << "\n";
+    std::cout << std::string(66, '=') << "\n";
+    printf("\n");
     printf("1. Start 737-Systems\n");
     printf("2. 737-Systems **Test**\n");
-    printf("0. Exit\n");
+    printf("3. Exit\n");
+    std::cout << std::string(66, '-') << "\n";
+
+    Sleep(500);
+
+    std::cout << "\nInitialising audio...\n";
+    int audioManager = AudioManager_Init();
+
+    if (audioManager < 0) {
+        std::cout << "AudioManager Initialisation Failed with code: " << audioManager;
+        return audioManager;
+    }
+
+    std::cout << 14 - audioManager << "/14 audio Initialised\n";
 
     while (TRUE)
     {
         printf("\nEnter option: ");
-        std::cin >> options;
-        switch (options)
-        {
-        case 1:
+        std::getline(std::cin,options);
+        
+        if (options == "1" || options == "start")
         {
             testDataRequest();
-            break;
         }
-        case 2:
+
+        else if (options == "2" || options == "test")
         {
             testSound();
+        }
+
+        else if (options == "3" || options == "exit")
+        {
+            printf("Exiting...\n");
             break;
         }
-        case 0:
-            printf("Exiting...\n");
-            return 0;
-            break;
-        default:
+
+        else
+        {
             printf("Invalid Input\n");
         }
-        
     };
-    return 1;
+
+    if (audioManager >= 0) {
+        std::cout << "AudioManager Shutdown...";
+        AudioManager_Shutdown();
+    }
+
+    //Sleep(1000);
+
+    return 0;
 }
