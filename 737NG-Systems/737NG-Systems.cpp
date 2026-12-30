@@ -266,6 +266,9 @@ void testSound()
     testOneSound("Twenty",              "Twenty",               SEC);
     testOneSound("Ten",                 "Ten",                  SEC);
 
+    std::cout << "\r\033[2KAudio Test Complete!\n";
+    Sleep(500);
+
 }
 
 // main code to display the options and all
