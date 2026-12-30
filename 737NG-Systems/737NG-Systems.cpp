@@ -71,7 +71,16 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
     {
     case SIMCONNECT_RECV_ID_OPEN:
         //SIMCONNECT_RECV_OPEN* openData = (SIMCONNECT_RECV_OPEN*)pData;
-        printf("\nConnected to Flight Simulator!\n");
+        if (cnt > 0)
+        {
+            printf("\nConnected to Flight Simulator!\n\n");
+            cnt = 0;
+        }
+            
+        else
+            printf("Connected to Flight Simulator!\n\n");
+
+        printf("Waiting for data...");
         break;
 
     case SIMCONNECT_RECV_ID_EVENT:
@@ -83,8 +92,7 @@ void CALLBACK MyDispatchProcRD(SIMCONNECT_RECV* pData, DWORD cbData, void* pCont
         case EVENT_SIM_STOP:
             //printf("\rEVENT_SIM_STOP");
             hr = SimConnect_RequestDataOnSimObject(hSimConnect, REQUEST_1, DEFINITION_1, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_NEVER);
-            GPWS_Init();
-            printf("\rPress Key to Stop!                                                                                                    ");
+            printf("\r\033[2KPress Key to Stop!");
             break;
 
         case EVENT_SIM_START:
@@ -158,7 +166,8 @@ void testDataRequest()
     quit = 0;
 
     printf("\nConnecting to Flight Simulator...\n");
-        
+    GPWS_Init();
+
     while (0 == quit)
     {
         if (_kbhit())
@@ -172,7 +181,6 @@ void testDataRequest()
 
         if (SUCCEEDED(SimConnect_Open(&hSimConnect, "737NG-Systems", NULL, 0, 0, 0)))
         {
-            cnt = 0;
             // Set up the data definition, but do not yet do anything with it
             hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Title", NULL, SIMCONNECT_DATATYPE_STRING256);
             hr = SimConnect_AddToDataDefinition(hSimConnect, DEFINITION_1, "Radio Height", "Feet");
@@ -264,70 +272,43 @@ void testSound()
 int main ()
 {
     std::string options;
-    printf("=================================\n");
-    printf("          737NG-Systems          \n");
-    printf("=================================\n");
+    std::cout << std::string(66,'=') << "\n";
+    std::cout << std::string(26, ' ') << "737NG-Systems" << std::string(27, ' ') << "\n";
+    std::cout << std::string(66, '=') << "\n";
     printf("\n");
     printf("1. Start 737-Systems\n");
     printf("2. 737-Systems **Test**\n");
-    printf("0. Exit\n");
-    printf("---------------------------------\n");
+    printf("3. Exit\n");
+    std::cout << std::string(66, '-') << "\n";
 
+    Sleep(500);
+
+    std::cout << "\nInitialising audio...\n";
     int audioManager = AudioManager_Init();
 
-    if (audioManager != 0) {
+    if (audioManager < 0) {
         std::cout << "AudioManager Initialisation Failed with code: " << audioManager;
         return audioManager;
     }
 
-    std::cout << "AudioManager Initialised";
+    std::cout << 14 - audioManager << "/14 audio Initialised\n";
 
     while (TRUE)
     {
         printf("\nEnter option: ");
         std::getline(std::cin,options);
         
-        if (options == "1")
+        if (options == "1" || options == "start")
         {
             testDataRequest();
         }
 
-        else if (options == "2")
+        else if (options == "2" || options == "test")
         {
             testSound();
         }
 
-        else if (options == "3")
-        {
-            printf("**miniaudio Test**\n");
-            AudioManager_PlaySound("ApproachingMinimums");
-            std::cout << std::boolalpha << IsSoundPlaying();
-            Sleep(400);
-            AudioManager_StopSound("ApproachingMinimums");
-            std::cout << IsSoundPlaying();
-            Sleep(1000);
-            std::cout << "\n";
-            AudioManager_PlaySound("Minimums");
-            std::cout << IsSoundPlaying();
-            Sleep(600);
-            AudioManager_StopSound("Minimums");
-            std::cout << IsSoundPlaying();
-            Sleep(1000);
-            std::cout << "\n" << "\n";
-            AudioManager_PlaySound("ApproachingMinimums");
-            std::cout << std::boolalpha << IsSoundPlaying();
-            Sleep(500);
-            AudioManager_PlaySound("ApproachingMinimums", true);
-            std::cout << std::boolalpha << IsSoundPlaying();
-        }
-
-        else if (options == "4")
-        {
-            printf("**GetFilePath Test**\n");
-            std::cout << GetFilePath("Sounds") << "\n";
-        }
-
-        else if (options == "0")
+        else if (options == "3" || options == "exit")
         {
             printf("Exiting...\n");
             break;
@@ -339,9 +320,12 @@ int main ()
         }
     };
 
-    if (audioManager == 0) {
-        std::cout << "AudioManager_Shutdown...";
+    if (audioManager >= 0) {
+        std::cout << "AudioManager Shutdown...";
+        AudioManager_Shutdown();
     }
+
+    //Sleep(1000);
 
     return 0;
 }

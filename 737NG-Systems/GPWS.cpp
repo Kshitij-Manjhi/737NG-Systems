@@ -66,6 +66,8 @@ void GPWS_Init()
     thirty = true;
     twenty = true;
     ten = true;
+
+    currentPriority = INT_MAX;
 }
 
 // Cleaning up the code

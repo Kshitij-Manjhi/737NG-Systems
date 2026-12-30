@@ -4,7 +4,14 @@
 
 namespace fs = std::filesystem;
 
+// initialise the audio manager
+// returns 0 if both engine and sounds initialised
+// returns -ve number for miniaudio errors
+// returns +ve number for number of sounds not initialised
 int AudioManager_Init();
+
+// uninitialises the sounds and the audio engine
+// returns result
 int AudioManager_Shutdown();
 
 // starts playback of specific file

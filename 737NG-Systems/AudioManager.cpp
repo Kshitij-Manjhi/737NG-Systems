@@ -28,6 +28,8 @@ fs::path configFile = GetFilePath("config.ini");
 
 double volume = GetPrivateProfileIntA("Audio", "Volume", 50, configFile.string().c_str());
 
+int notInitialisedSounds;
+
 // preloading sounds to map
 int AudioManager_PreloadSounds(const char* filename)
 {
@@ -35,16 +37,27 @@ int AudioManager_PreloadSounds(const char* filename)
 
     result = ma_sound_init_from_file(&engine, GetConfiguredPath(filename).c_str(), 0, NULL, NULL, &it->second);
     if (result != MA_SUCCESS) {
+        std::cout << "\nWARNING: Failed to initialise sound \"" << filename << "\"\n" 
+                  << "Error code: " << result << "\n\n";
+        sounds.erase(it);
+        notInitialisedSounds++;
         return result;
     }
 
     return result;
 }
 
+// initialise the audio manager
+// returns 0 if both engine and sounds initialised
+// returns -ve number for miniaudio errors
+// returns +ve number for number of sounds not initialised
 int AudioManager_Init()
 {
+    notInitialisedSounds = 0;
+
     result = ma_engine_init(NULL, &engine);
     if (result != MA_SUCCESS) {
+        std::cout << "Audio Engine error code " << result << "\n";
         return result;  // Failed to initialize the engine.
     }
 
@@ -67,9 +80,15 @@ int AudioManager_Init()
     AudioManager_PreloadSounds("Twenty");
     AudioManager_PreloadSounds("Ten");
     
-    return result;
+    if (notInitialisedSounds != 0)
+        return notInitialisedSounds;
+
+    else
+        return result;
 }
 
+// uninitialises the sounds and the audio engine
+// returns result
 int AudioManager_Shutdown()
 {
     if (result != MA_SUCCESS) {
