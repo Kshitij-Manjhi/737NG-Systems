@@ -63,4 +63,4 @@
 #*.RTF   diff=astextplain
 
 # Exclude third-party miniaudio library from GitHub language statistics
-737NG-Systems/737NG-Systems/miniaudio.h linguist-vendored
+737NG-Systems/miniaudio.h linguist-vendored
